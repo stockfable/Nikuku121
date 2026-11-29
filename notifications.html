@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Message Notifications</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Notifications</h1></div>
+  <div class="content">
+    <div class="group">
+      <div class="item"><div class="icon-box red"><i class="fa-solid fa-bell"></i></div>
+        <div class="item-text"><b>Allow Notifications</b><small>Master switch</small></div>
+        <label class="switch"><input type="checkbox" data-key="notifAll"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="section-title">Alerts</div>
+    <div class="group">
+      <div class="item"><div class="icon-box blue"><i class="fa-solid fa-message"></i></div>
+        <div class="item-text"><b>New Messages</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifMsg"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box"><i class="fa-solid fa-heart"></i></div>
+        <div class="item-text"><b>New Likes</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifLike"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box purple"><i class="fa-solid fa-fire"></i></div>
+        <div class="item-text"><b>New Matches</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifMatch"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box green"><i class="fa-solid fa-phone"></i></div>
+        <div class="item-text"><b>Incoming Calls</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifCall"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="section-title">Behavior</div>
+    <div class="group">
+      <div class="item"><div class="icon-box orange"><i class="fa-solid fa-volume-high"></i></div>
+        <div class="item-text"><b>Sound</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifSound"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box blue"><i class="fa-solid fa-mobile-vibrate"></i></div>
+        <div class="item-text"><b>Vibration</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifVibrate"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box green"><i class="fa-solid fa-eye"></i></div>
+        <div class="item-text"><b>Show Message Preview</b></div>
+        <label class="switch"><input type="checkbox" data-key="notifPreview"><span class="slider"></span></label></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+bindSettings({ notifAll:true, notifMsg:true, notifLike:true, notifMatch:true, notifCall:true, notifSound:true, notifVibrate:true, notifPreview:true });
+</script>
+</body>
+</html>

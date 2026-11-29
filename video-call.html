@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Call</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050d14;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+#remote{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0b1c28}
+#local{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:105px;height:150px;object-fit:cover;border-radius:18px;
+  border:2px solid #fff4;background:#000;transform:scaleX(-1)}
+#status{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:16px;background:#0008;padding:8px 14px;border-radius:18px;font-size:14px}
+#coin{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:16px;background:rgba(255,196,60,.25);color:#ffcf5a;padding:6px 12px;border-radius:16px;font-size:13px;font-weight:700}
+.ctl{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:20px}
+.ctl button{width:64px;height:64px;border-radius:50%;border:0;font-size:26px;background:#ffffff30;color:#fff;cursor:pointer}
+.ctl .end{background:#e5384f}
+.off{background:#fff!important;color:#000!important}
+</style>
+</head>
+<body>
+<video id="remote" autoplay playsinline></video>
+<video id="local" autoplay playsinline muted></video>
+<div id="status">Starting...</div>
+<div id="coin">🪙 -</div>
+<div class="ctl">
+  <button id="mic">🎤</button>
+  <button class="end" id="end">📞</button>
+  <button id="cam">📷</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain: "dating-3182f.firebaseapp.com",
+  databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId: "dating-3182f",
+  appId: "1:442014957178:web:3eefba4ac486583c63c5c3"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const setStatus = s => $("status").textContent = s;
+
+let me, myRef, pc, stream, callId, callRef, isCaller = false, charged = 0, active = false, billTimer, ended = false;
+
+function levelFor(s){ let l = 1; while (l < 30 && s >= 3*l*(l+1)/2) l++; return l; }
+async function addSpent(n){
+  const r = await myRef.child("spent").transaction(v => Math.max(0, (v || 0) + n));
+  await myRef.child("level").set(levelFor(r.snapshot.val() || 0));
+}
+function back(){ setTimeout(() => location.href = "index.html", 1200); }
+
+async function spend(){            // 1 coin kate; na thakle false
+  const r = await myRef.child("coins").transaction(v => (v || 0) >= 1 ? v - 1 : undefined);
+  if (r.committed){ charged++; $("coin").textContent = "🪙 " + r.snapshot.val(); addSpent(1); }
+  return r.committed;
+}
+
+async function hangup(msg){
+  if (ended) return; ended = true; clearInterval(billTimer);
+  if (callRef) callRef.child("state").set("ended");
+  if (isCaller && !active && charged > 0){ await myRef.child("coins").transaction(v => (v || 0) + 1); await addSpent(-1); } // answer na hole refund
+  if (isCaller && q.get("uid")) db.ref("incoming/" + q.get("uid") + "/" + callId).remove();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (pc) pc.close();
+  setStatus(msg || "Call ended"); back();
+}
+
+function makePC(){
+  pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  pc.ontrack = e => { $("remote").srcObject = e.streams[0]; };
+  const mine = isCaller ? "callerCand" : "calleeCand", theirs = isCaller ? "calleeCand" : "callerCand";
+  pc.onicecandidate = e => { if (e.candidate) callRef.child(mine).push(JSON.parse(JSON.stringify(e.candidate))); };
+  callRef.child(theirs).on("child_added", s => pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(()=>{}));
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "connected"){ setStatus("Connected"); startBilling(); }
+    if (["failed","disconnected","closed"].includes(pc.connectionState)) hangup("Connection lost");
+  };
+  callRef.child("state").on("value", s => { if (s.val() === "ended") hangup("Call ended"); });
+}
+
+function startBilling(){            // caller prothom 1 coin age-i diyeche; protit minute e arekta
+  if (!isCaller || active) return; active = true;
+  billTimer = setInterval(async () => { if (!(await spend())) hangup("Out of coins"); }, 60000);
+}
+
+async function init(user){
+  me = user; myRef = db.ref("users/" + me.uid);
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }); }
+  catch(e){ setStatus("Camera/mic permission needed"); return back(); }
+  $("local").srcObject = stream;
+
+  if (q.get("call")){                       // ====== ANSWER ======
+    callId = q.get("call"); callRef = db.ref("calls/" + callId);
+    const snap = await callRef.once("value"), c = snap.val();
+    if (!c || c.state === "ended" || !c.offer){ setStatus("Call is no longer available"); return back(); }
+    db.ref("incoming/" + me.uid + "/" + callId).remove();
+    makePC();
+    await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await callRef.update({ answer: { type: ans.type, sdp: ans.sdp }, state: "active" });
+    setStatus("Connecting...");
+  } else if (q.get("uid")){                 // ====== CALL ======
+    isCaller = true;
+    if (!(await spend())){ setStatus("You need at least 1 coin. Do tasks to earn coins."); stream.getTracks().forEach(t=>t.stop()); ended = true; return setTimeout(() => location.href = "tasks.html", 1800); }
+    const to = q.get("uid"); callRef = db.ref("calls").push(); callId = callRef.key;
+    const mySnap = await myRef.once("value");
+    await callRef.set({ from: me.uid, to, state: "ringing", createdAt: firebase.database.ServerValue.TIMESTAMP });
+    makePC();
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    await callRef.child("offer").set({ type: offer.type, sdp: offer.sdp });
+    await db.ref("incoming/" + to + "/" + callId).set({ from: me.uid, name: (mySnap.val() || {}).name || "Someone" });
+    setStatus("Calling...");
+    callRef.child("answer").on("value", async s => {
+      if (s.val() && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(s.val()));
+    });
+    setTimeout(() => { if (!active && !ended) hangup("No answer"); }, 45000);
+  } else { setStatus("No user selected"); back(); }
+}
+
+$("end").onclick = () => hangup("Call ended");
+$("mic").onclick = e => { const t = stream.getAudioTracks()[0]; t.enabled = !t.enabled; e.currentTarget.classList.toggle("off", !t.enabled); };
+$("cam").onclick = e => { const t = stream.getVideoTracks()[0]; t.enabled = !t.enabled; e.currentTarget.classList.toggle("off", !t.enabled); };
+window.addEventListener("beforeunload", () => { if (callRef && !ended) callRef.child("state").set("ended"); });
+
+auth.onAuthStateChanged(u => { if (!u) location.href = "login.html"; else init(u); });
+</script>
+</body>
+</html>

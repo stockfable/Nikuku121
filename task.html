@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8fff8;min-height:100vh;
+  background:linear-gradient(180deg,#0b3b3c 0%,#0f2a3d 45%,#101a2e 100%) fixed;padding-bottom:30px}
+.wrap{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:20px}
+.head h1{font-size:22px;flex:1}
+.bal{background:rgba(255,196,60,.2);color:#ffcf5a;padding:8px 14px;border-radius:20px;font-weight:700}
+.hint{background:rgba(31,209,165,.15);border-radius:20px;padding:14px 16px;font-size:14px;margin-bottom:16px;line-height:1.5}
+.task{display:flex;align-items:center;gap:12px;padding:14px;border-radius:24px;margin-bottom:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.ico{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.tx{flex:1;min-width:0}.tx b{display:block;font-size:17px}.tx span{font-size:13px;opacity:.65}
+.btn{border:0;border-radius:18px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+.add{background:rgba(255,255,255,.18);color:#fff}
+.claim{background:#ffcf5a;color:#3b2a00}
+.done{background:none;color:#7ff0d3;cursor:default}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:9}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><a class="back" href="profile.html">‹</a><h1>Tasks</h1><div class="bal">🪙 <span id="coins">0</span></div></div>
+  <div class="hint">Add each profile detail and get <b>1 coin</b>. Use coins to make <b>video calls</b> (1 coin per minute).</div>
+  <div id="list"></div>
+</div>
+<div id="toast"></div>
+<input type="file" id="file" accept="image/*">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain: "dating-3182f.firebaseapp.com",
+  databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId: "dating-3182f",
+  appId: "1:442014957178:web:3eefba4ac486583c63c5c3"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
+const $ = id => document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)}
+
+const TASKS = [
+  {k:"name",     icon:"📝", title:"Add your name",     type:"text",  ask:"Your name:"},
+  {k:"age",      icon:"🎂", title:"Add your age",      type:"num",   ask:"Your age (18+):"},
+  {k:"gender",   icon:"⚧",  title:"Choose gender",     type:"gender"},
+  {k:"city",     icon:"📍", title:"Add your city",     type:"text",  ask:"Your city:"},
+  {k:"interests",icon:"🎯", title:"Add your interests",type:"text",  ask:"Interests (comma separated):"},
+  {k:"photo",    icon:"🖼️", title:"Add profile photo", type:"image", w:320},
+  {k:"cover",    icon:"🌄", title:"Add cover photo",   type:"image", w:900}
+];
+
+function compress(file, maxW, q){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, maxW/img.width), c = document.createElement("canvas");
+      c.width = img.width*s; c.height = img.height*s; c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q)); };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+let ref, data = {}, pending = null;
+
+function draw(){
+  $("coins").textContent = data.coins || 0;
+  const claimed = data.claimed || {};
+  $("list").innerHTML = TASKS.map(t => {
+    const filled = !!data[t.k], got = !!claimed[t.k];
+    let btn;
+    if (got) btn = '<button class="btn done">✓ +1 got</button>';
+    else if (filled) btn = `<button class="btn claim" data-claim="${t.k}">Claim +1</button>`;
+    else btn = `<button class="btn add" data-add="${t.k}">Add +1</button>`;
+    return `<div class="task"><div class="ico">${t.icon}</div><div class="tx"><b>${t.title}</b><span>Reward: 1 coin</span></div>${btn}</div>`;
+  }).join("");
+}
+
+// ek-ta task e matro ekbar coin dey (transaction diye)
+async function award(k){
+  const c = await ref.child("claimed/" + k).transaction(v => v ? undefined : true);
+  if (!c.committed) return;
+  await ref.child("coins").transaction(v => (v || 0) + 1);
+  toast("+1 coin");
+}
+
+async function saveField(t, val){
+  await ref.child(t.k).set(val);
+  await award(t.k);
+}
+
+$("list").onclick = async e => {
+  const a = e.target.closest("[data-add]"), c = e.target.closest("[data-claim]");
+  if (c){ award(c.dataset.claim); return; }
+  if (!a) return;
+  const t = TASKS.find(x => x.k === a.dataset.add);
+  try {
+    if (t.type === "image"){ pending = t; $("file").click(); return; }
+    if (t.type === "gender"){
+      const g = (prompt("Type: male or female") || "").toLowerCase().trim();
+      if (g !== "male" && g !== "female") return toast("Type male or female");
+      return saveField(t, g);
+    }
+    const v = (prompt(t.ask) || "").trim(); if (!v) return;
+    if (t.type === "num"){ const n = Number(v); if (!(n >= 18 && n <= 99)) return toast("Age must be 18-99"); return saveField(t, n); }
+    saveField(t, v);
+  } catch(x){ toast(x.message); }
+};
+
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !pending) return;
+  try { saveField(pending, await compress(f, pending.w, .82)); } catch(x){ toast("Failed: " + x.message); }
+};
+
+auth.onAuthStateChanged(u => {
+  if (!u){ location.href = "login.html"; return; }
+  ref = db.ref("users/" + u.uid);
+  ref.on("value", s => { data = s.val() || {}; draw(); });
+});
+</script>
+</body>
+</html>

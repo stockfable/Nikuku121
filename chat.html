@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#09090b;--card:#18181b;--card2:#202026;--border:#27272a;--ac:#fe3978;--ac2:#8b5cf6;--mut:#a1a1aa}
+html,body{height:100%}
+body{background:var(--bg);color:#fafafa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;height:100dvh}
+
+.top{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(9,9,11,.95);border-bottom:1px solid var(--border)}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.av{width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;color:var(--mut);margin-top:1px}
+
+.banner{flex:none;margin:10px 14px 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--mut);display:none}
+.banner b{color:#fff}
+.banner .bt{display:flex;gap:8px;margin-top:10px}
+.banner button{flex:1;height:38px;border-radius:19px;border:0;font-size:13px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.banner button.gr{background:var(--card2);border:1px solid var(--border);color:var(--mut)}
+
+.msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.38;white-space:pre-wrap;word-break:break-word;animation:in .2s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));border-bottom-right-radius:6px}
+.m.th{align-self:flex-start;background:var(--card2);border-bottom-left-radius:6px}
+.m small{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.empty{margin:auto;text-align:center;color:var(--mut);font-size:14px;line-height:1.6;padding:30px}
+.empty b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.err{color:#ff8a8a}
+
+.comp{flex:none;display:flex;align-items:flex-end;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(9,9,11,.97);border-top:1px solid var(--border)}
+.comp textarea{flex:1;min-height:44px;max-height:110px;border-radius:22px;border:1px solid var(--border);background:var(--card);color:#fff;font-size:15px;font-family:inherit;padding:11px 16px;outline:none;resize:none;line-height:1.3}
+.comp textarea:focus{border-color:var(--ac)}
+.comp textarea::placeholder{color:#6b6b74}
+.comp textarea[disabled]{opacity:.5}
+.send{width:44px;height:44px;border-radius:50%;border:0;flex:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center}
+.send svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.send[disabled]{opacity:.5;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222228;border:1px solid var(--border);padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:99;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+  <div class="who" id="who">
+    <div class="av" id="av">?</div>
+    <div style="min-width:0"><div class="nm" id="nm">Loading...</div><div class="st" id="st"></div></div>
+  </div>
+</div>
+<div class="banner" id="banner"></div>
+<div class="msgs" id="msgs"><div class="empty">Loading...</div></div>
+<div class="comp">
+  <textarea id="txt" rows="1" maxlength="2000" placeholder="Message..."></textarea>
+  <button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.8 11.4 21 3l-8.4 18.2-2.3-7.6z"/></svg></button>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html", INBOX_PAGE="inbox.html";
+const O=new URLSearchParams(location.search).get("uid")||"";     // the other person
+const REQ_LIMIT=3;                                                // messages allowed before a request is accepted
+
+const auth=firebase.auth(), db=firebase.database(), fdb=firebase.firestore(), FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okImg=u=>/^(https?:|data:image\/)/i.test(u||"");
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3000)}
+
+let me=null, myInfo={name:"User",photo:""}, other={name:"User",photo:""}, isFriend=false;
+let chatRef=null, chat=null, chatLoaded=false, msgs=[], msgsLoaded=false, loadError="";
+
+/* ---------- people ---------- */
+async function loadMe(){
+  try{
+    const [n,p]=await Promise.all([db.ref("users/"+me.uid+"/name").once("value"),db.ref("users/"+me.uid+"/photo").once("value")]);
+    myInfo={name:n.val()||me.displayName||(me.email?me.email.split("@")[0]:"User"),photo:p.val()||me.photoURL||""};
+  }catch(e){ myInfo={name:me.displayName||"User",photo:me.photoURL||""}; }
+}
+async function loadOther(){
+  let name=null,photo=null;
+  try{ const [n,p]=await Promise.all([db.ref("users/"+O+"/name").once("value"),db.ref("users/"+O+"/photo").once("value")]); name=n.val(); photo=p.val(); }catch(e){}
+  if(!name){ try{ const s=await db.ref("publicUsers/"+O).once("value"), v=s.val()||{}; name=v.name; photo=photo||v.photo; }catch(e){} }
+  if(!name){ try{ const d=await fdb.collection("friends").doc(me.uid).collection("list").doc(O).get(); if(d.exists){ name=d.data().name; photo=photo||d.data().photo; } }catch(e){} }
+  other={name:name||"User",photo:photo||""};
+  paintHead();
+}
+function paintHead(){
+  $("nm").textContent=other.name;
+  $("av").innerHTML=esc(other.name.charAt(0).toUpperCase())+(okImg(other.photo)?'<img alt="" src="'+esc(other.photo)+'">':"");
+  document.title=other.name;
+}
+
+/* ---------- ui ---------- */
+const isReqForMe=()=>chat&&chat.status==="request"&&chat.starter!==me.uid;
+const isReqFromMe=()=>chat&&chat.status==="request"&&chat.starter===me.uid;
+const blocked=()=>chat&&chat.status==="declined"&&chat.starter===me.uid;
+function paintBanner(){
+  const b=$("banner"); let h="";
+  if(isReqForMe()){
+    h='<b>'+esc(other.name)+'</b> wants to message you. Accept to start chatting, or ignore the request.'+
+      '<div class="bt"><button id="bAcc">Accept</button><button class="gr" id="bIgn">Ignore</button></div>';
+  }else if(isReqFromMe()){
+    const left=Math.max(0,REQ_LIMIT-(chat.reqCount||0));
+    h='Message request sent. <b>'+esc(other.name)+'</b> will see it in their inbox. You can send '+left+' more message'+(left===1?"":"s")+' until it is accepted.';
+  }else if(blocked()){
+    h='Your message request was not accepted, so you cannot send more messages.';
+  }else if(!chat&&!isFriend&&chatLoaded){
+    h='You are not friends yet. Your first message will be sent as a <b>message request</b>.';
+  }
+  b.style.display=h?"block":"none"; b.innerHTML=h;
+  const dis=blocked();
+  $("txt").disabled=dis; $("send").disabled=dis;
+  $("txt").placeholder=isReqForMe()?"Reply to accept the request...":"Message...";
+  $("st").textContent=isFriend?"Friend":(chat&&chat.status==="accepted"?"":"");
+}
+function timeStr(t){ const d=t&&t.toDate?t.toDate():new Date(); return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}); }
+function paintMsgs(){
+  const box=$("msgs");
+  if(loadError){ box.innerHTML='<div class="empty"><b class="err">Messages could not load</b>'+esc(loadError)+'<br><br>Check Firestore rules for <code>chats</code>.</div>'; return; }
+  if(!msgsLoaded){ box.innerHTML='<div class="empty">Loading...</div>'; return; }
+  if(!msgs.length){ box.innerHTML='<div class="empty"><b>Say hi 👋</b>Send a message to '+esc(other.name)+'.</div>'; return; }
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  box.innerHTML=msgs.map(m=>'<div class="m '+(m.from===me.uid?"me":"th")+'">'+esc(m.text)+'<small>'+timeStr(m.t)+'</small></div>').join("");
+  if(near||box.dataset.first!=="1"){ box.scrollTop=box.scrollHeight; box.dataset.first="1"; }
+}
+function markSeen(){
+  if(!chat||!chatRef||document.hidden) return;
+  const lastMs=chat.lastAt&&chat.lastAt.toMillis?chat.lastAt.toMillis():0;
+  const seen=chat.seen&&chat.seen[me.uid]||0;
+  if(chat.lastFrom&&chat.lastFrom!==me.uid&&lastMs>seen) chatRef.update({["seen."+me.uid]:Date.now()}).catch(()=>{});
+}
+
+/* ---------- data ---------- */
+function listen(){
+  chatRef.onSnapshot(s=>{
+    chat=s.exists?s.data():null; chatLoaded=true; paintBanner(); markSeen();
+  },e=>{ console.warn("chat doc:",e.message); chatLoaded=true; loadError=e.message; paintMsgs(); });
+  chatRef.collection("messages").orderBy("t","asc").limitToLast(200).onSnapshot(s=>{
+    msgs=s.docs.map(d=>d.data()); msgsLoaded=true; loadError=""; paintMsgs(); markSeen();
+  },e=>{ console.warn("messages:",e.message); loadError=e.message; msgsLoaded=true; paintMsgs(); });
+}
+
+async function send(){
+  const text=$("txt").value.trim(); if(!text||!chatLoaded) return;
+  if(blocked()){ toast("Your request was not accepted"); return; }
+  if(isReqFromMe()&&(chat.reqCount||0)>=REQ_LIMIT){ toast("Wait until "+other.name+" accepts your request"); return; }
+  const btn=$("send"); btn.disabled=true;
+  try{
+    await chatRef.collection("messages").add({from:me.uid,text:text.slice(0,2000),t:FV.serverTimestamp()});
+    const base={lastText:text.slice(0,100),lastAt:FV.serverTimestamp(),lastFrom:me.uid};
+    if(chat){
+      const up=Object.assign({},base,{["names."+me.uid]:myInfo.name,["photos."+me.uid]:okImg(myInfo.photo)&&myInfo.photo.length<40000?myInfo.photo:"",["seen."+me.uid]:Date.now()});
+      if(chat.status!=="accepted"&&chat.starter!==me.uid) up.status="accepted";          // replying = accepting
+      if(chat.status==="request"&&chat.starter===me.uid) up.reqCount=FV.increment(1);
+      await chatRef.update(up);
+    }else{
+      const status=isFriend?"accepted":"request", sm=p=>okImg(p)&&p.length<40000?p:"";
+      await chatRef.set(Object.assign({},base,{
+        members:[me.uid,O], starter:me.uid, status:status, reqCount:status==="request"?1:0,
+        names:{[me.uid]:myInfo.name,[O]:other.name}, photos:{[me.uid]:sm(myInfo.photo),[O]:sm(other.photo)}, seen:{[me.uid]:Date.now()}
+      }));
+    }
+    $("txt").value=""; $("txt").style.height="auto";
+  }catch(e){
+    console.error("send:",e);
+    toast(/permission/i.test(e.message)?"Permission denied - update Firestore rules for chats":"Failed: "+e.message);
+  }
+  btn.disabled=blocked();
+  $("txt").focus();
+}
+
+$("banner").addEventListener("click",async e=>{
+  if(e.target.id==="bAcc"){ try{ await chatRef.update({status:"accepted",["seen."+me.uid]:Date.now()}); toast("Request accepted"); }catch(err){ toast("Failed: "+err.message); } }
+  if(e.target.id==="bIgn"){ try{ await chatRef.update({status:"declined"}); location.href=INBOX_PAGE; }catch(err){ toast("Failed: "+err.message); } }
+});
+$("send").onclick=send;
+$("txt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
+$("txt").addEventListener("input",e=>{ const t=e.target; t.style.height="auto"; t.style.height=Math.min(110,t.scrollHeight)+"px"; });
+$("who").onclick=()=>{ location.href="view-profile.html?uid="+encodeURIComponent(O); };
+$("back").onclick=()=>{ history.length>1?history.back():location.href=INBOX_PAGE; };
+document.addEventListener("visibilitychange",markSeen);
+
+auth.onAuthStateChanged(async u=>{
+  if(!u){ location.href=LOGIN_PAGE; return; }
+  me=u;
+  if(!O){ $("msgs").innerHTML='<div class="empty"><b class="err">No user selected</b>Missing ?uid= in the URL.</div>'; return; }
+  if(O===me.uid){ location.replace("profile.html"); return; }
+  chatRef=fdb.collection("chats").doc([me.uid,O].sort().join("_"));
+  await loadMe();
+  loadOther();
+  try{ const d=await fdb.collection("friends").doc(me.uid).collection("list").doc(O).get(); isFriend=d.exists; }catch(e){}
+  listen(); paintBanner();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Video Call Filters</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Video Call Filters</h1></div>
+  <div class="content">
+    <div class="preview" id="preview">😊</div>
+
+    <div class="filter-grid" id="grid"></div>
+
+    <div class="section-title">Intensity</div>
+    <div class="group" style="padding:16px">
+      <input type="range" id="intensity" min="0" max="100" value="60">
+    </div>
+
+    <div class="group">
+      <div class="item"><div class="icon-box"><i class="fa-solid fa-face-smile-beam"></i></div>
+        <div class="item-text"><b>Beauty Smoothing</b></div>
+        <label class="switch"><input type="checkbox" data-key="beauty"><span class="slider"></span></label></div>
+    </div>
+
+    <button class="btn" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> Save Filter</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+const filters = {
+  none:   { n:'Normal',  f:()=> 'none' },
+  warm:   { n:'Warm',    f:i=>`sepia(${i*.6}) saturate(${1+i*.5})` },
+  cool:   { n:'Cool',    f:i=>`hue-rotate(${i*40}deg) saturate(${1+i*.3})` },
+  bw:     { n:'B&W',     f:i=>`grayscale(${i})` },
+  vintage:{ n:'Vintage', f:i=>`sepia(${i}) contrast(${1+i*.2})` },
+  bright: { n:'Bright',  f:i=>`brightness(${1+i*.5}) saturate(${1+i*.3})` },
+  soft:   { n:'Soft',    f:i=>`blur(${i*1.5}px) brightness(1.1)` },
+  vivid:  { n:'Vivid',   f:i=>`saturate(${1+i*1.5}) contrast(${1+i*.2})` },
+  dream:  { n:'Dream',   f:i=>`hue-rotate(${i*-60}deg) brightness(1.1) saturate(${1+i})` }
+};
+let sel = 'none';
+const grid = document.getElementById('grid'), prev = document.getElementById('preview'), range = document.getElementById('intensity');
+
+function apply() { prev.style.filter = filters[sel].f(range.value / 100); }
+function draw() {
+  grid.innerHTML = '';
+  Object.entries(filters).forEach(([k, v]) => {
+    const d = document.createElement('div');
+    d.className = 'fcard' + (k === sel ? ' active' : '');
+    d.innerHTML = `<div class="dot" style="filter:${v.f(.8)}"></div>${v.n}`;
+    d.onclick = () => { sel = k; draw(); apply(); };
+    grid.appendChild(d);
+  });
+}
+range.oninput = apply;
+
+requireUser(async u => {
+  const snap = await db.ref('users/' + u.uid + '/settings/filter').once('value');
+  const s = snap.val();
+  if (s) { sel = s.name; range.value = s.intensity; }
+  draw(); apply();
+  document.getElementById('saveBtn').onclick = () =>
+    db.ref('users/' + u.uid + '/settings/filter').set({ name: sel, intensity: +range.value })
+      .then(() => showToast('Filter saved')).catch(e => showToast(e.message));
+});
+bindSettings({ beauty: false });
+draw(); apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>অডিও</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0c; --card:#16161a; --card2:#1f1f24; --border:#27272a;
+  --ac:#ff3d81; --ac2:#9855f5; --mut:#8b8b95; --text:#fff;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+
+/* Header */
+.top{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.92);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);
+  color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back svg{width:20px;height:20px}
+.bar h1{font-size:19px;font-weight:700;flex:1}
+.count{font-size:12px;color:var(--mut);font-weight:600}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);pointer-events:none}
+.search input{width:100%;height:44px;border-radius:22px;border:1px solid var(--border);background:var(--card);
+  color:#fff;font-size:15px;padding:0 40px 0 42px;outline:none;transition:border-color .2s}
+.search input:focus{border-color:var(--ac)}
+.search input::placeholder{color:#6b6b74}
+.clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  border:0;background:var(--card2);color:var(--mut);font-size:16px;cursor:pointer;display:none}
+
+/* List */
+.list{padding:0 16px}
+.item{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.th{width:64px;height:64px;border-radius:8px;flex:none;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#111}
+.info{flex:1;min-width:0}
+.nm{font-size:16px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{margin-top:3px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on .nm{color:var(--ac)}
+.pb{width:40px;height:40px;border-radius:50%;flex:none;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.pb svg{width:16px;height:16px;fill:#fff}
+.item.on .pb{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+
+.more{display:block;margin:18px auto 0;height:40px;padding:0 24px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.more[disabled]{opacity:.5}
+
+/* States */
+.sk{height:64px;border-radius:16px;margin-top:10px;
+  background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;
+  animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--mut);padding:60px 24px;font-size:14px;line-height:1.6}
+.empty b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.err{color:#ff8a8a}
+
+/* Player bar (nav-er upore) */
+.player{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;display:none}
+.player.show{display:block}
+.pin{max-width:520px;margin:0 auto;padding:0 12px}
+.pbox{background:rgba(31,31,36,.97);border:1px solid var(--border);border-radius:18px;padding:10px 14px 10px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.ptitle{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psub{font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;align-items:center;gap:8px;margin-top:8px}
+.seek span{font-size:11px;color:var(--mut);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.seek input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;outline:none;
+  background:linear-gradient(90deg,var(--ac) var(--p,0%),#3a3a42 var(--p,0%))}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
+.seek input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.ctl{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:6px}
+.cb{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+.cb svg{width:22px;height:22px;fill:#fff}
+.cb.big{width:46px;height:46px;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.cb.big svg{width:22px;height:22px}
+.cb.rep{opacity:.5}
+.cb.rep.on{opacity:1;color:var(--ac)}
+.cb.rep svg{fill:currentColor}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="bar">
+      <button class="back" id="back" aria-label="পিছনে">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h1>অডিও</h1>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="অডিও খুঁজুন..." autocomplete="off">
+      <button class="clear" id="clr" aria-label="মুছুন">&times;</button>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+  <button class="more" id="more" style="display:none">আরও দেখুন</button>
+</div>
+
+<!-- Player -->
+<div class="player" id="player">
+  <div class="pin"><div class="pbox">
+    <div class="ptitle" id="pTitle">—</div>
+    <div class="psub" id="pSub"></div>
+    <div class="seek">
+      <span id="tCur">0:00</span>
+      <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
+      <span id="tDur">0:00</span>
+    </div>
+    <div class="ctl">
+      <button class="cb rep" id="rep" aria-label="রিপিট">
+        <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+      </button>
+      <button class="cb" id="prev" aria-label="আগের"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button class="cb big" id="pp" aria-label="প্লে/পজ"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="cb" id="next" aria-label="পরের"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      <span style="width:38px"></span>
+    </div>
+  </div></div>
+</div>
+
+<audio id="au" preload="none" playsinline></audio>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html";
+// index.html-er VIDEO_COLLECTION-er sathe same rakho
+const VIDEO_COLLECTION="post";
+const PAGE=30;
+
+const auth=firebase.auth(), fdb=firebase.firestore();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const au=$("au");
+
+let items=[], lastDoc=null, done=false, busy=false, loaded=false, loadError="";
+let cur=-1, repeat=false, shown=[];
+
+function timeAgo(ts){
+  if(!ts) return "";
+  const d=ts.toDate?ts.toDate():new Date(ts);
+  const s=Math.floor((Date.now()-d)/1000);
+  if(s<60) return "এইমাত্র";
+  if(s<3600) return Math.floor(s/60)+" মিনিট আগে";
+  if(s<86400) return Math.floor(s/3600)+" ঘণ্টা আগে";
+  if(s<604800) return Math.floor(s/86400)+" দিন আগে";
+  return d.toLocaleDateString();
+}
+function fmt(t){
+  if(!isFinite(t)||t<0) t=0;
+  const m=Math.floor(t/60), s=Math.floor(t%60);
+  return m+":"+(s<10?"0":"")+s;
+}
+
+/* Video doc -> audio item (na hole null) */
+function toItem(d){
+  const v=d.data()||{};
+  const url=[v.url,v.mediaUrl,v.videoUrl].find(u=>/^https:\/\//i.test(u||""));
+  if(!url) return null;
+  const isVideo=v.mediaType==="video"||v.type==="video"||/\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url)||!!v.url;
+  if(!isVideo) return null;
+  const title=v.title||v.caption||v.text||"নামহীন অডিও";
+  const okImg=u=>/^(https?:|data:image\/)/i.test(u||"");
+  const photo=[v.thumbnail,v.thumb,v.poster,v.cover].find(okImg)||"";
+  const fb=okImg(v.photo)?v.photo:"";
+  return {
+    id:d.id, url:url, title:String(title).slice(0,120),
+    by:v.userName||v.name||v.username||"",
+    photo:photo, fb:fb, at:v.createdAt
+  };
+}
+
+const PLAY='<path d="M8 5v14l11-7z"/>', PAUSE='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+function lazyThumbs(){
+  // video frame load na hole uploader-er photo (na thakle gradient) dekhabe
+  document.querySelectorAll(".th video").forEach(v=>{
+    if(v.dataset.bound) return; v.dataset.bound="1";
+    v.addEventListener("error",()=>{
+      const fb=v.dataset.fb;
+      if(fb){ const im=document.createElement("img"); im.src=fb; im.alt=""; v.replaceWith(im); } else v.remove();
+    });
+    v.addEventListener("loadeddata",()=>{ try{ v.currentTime=0.5; }catch(e){} });
+  });
+}
+function skeleton(){ $("list").innerHTML='<div class="sk"></div>'.repeat(6); }
+
+function paint(){
+  const q=$("q").value.trim().toLowerCase();
+  $("clr").style.display=q?"block":"none";
+  const L=$("list");
+
+  if(loadError && !items.length){
+    L.innerHTML='<div class="empty"><b class="err">অডিও লোড হয়নি</b>'+esc(loadError)+
+      '<br><br>Firestore Rules-এ <code>'+esc(VIDEO_COLLECTION)+'</code> collection-এর read অনুমতি আছে কিনা দেখুন।</div>';
+    $("count").textContent=""; $("more").style.display="none";
+    return;
+  }
+  if(!loaded){ skeleton(); return; }
+
+  shown=q?items.filter(i=>i.title.toLowerCase().includes(q)||i.by.toLowerCase().includes(q)):items;
+  $("count").textContent=shown.length+" টি";
+  $("more").style.display=(!done&&!q)?"block":"none";
+
+  if(!shown.length){
+    L.innerHTML='<div class="empty"><b>কিছু পাওয়া যায়নি</b>'+(q?"অন্য নাম দিয়ে খুঁজুন।":"এখনো কোনো ভিডিও নেই।")+'</div>';
+    return;
+  }
+  const curId=cur>=0&&items[cur]?items[cur].id:null;
+  L.innerHTML=shown.map((it,i)=>{
+    const on=it.id===curId;
+    const playing=on&&!au.paused;
+    const media=it.photo
+      ?'<img alt="" loading="lazy" src="'+esc(it.photo)+'">'
+      :'<video muted playsinline preload="metadata" src="'+esc(it.url)+'#t=0.5" data-fb="'+esc(it.fb)+'"></video>';
+    return '<div class="item'+(on?' on':'')+'" data-i="'+i+'">'+
+      '<div class="th">'+media+'</div>'+
+      '<div class="info"><div class="nm">'+esc(it.title)+'</div>'+
+      '<div class="sub">'+esc([it.by,timeAgo(it.at)].filter(Boolean).join(" • "))+'</div></div>'+
+      '<div class="pb"><svg viewBox="0 0 24 24">'+(playing?PAUSE:PLAY)+'</svg></div></div>';
+  }).join("");
+  lazyThumbs();
+}
+
+async function loadMore(){
+  if(busy||done) return;
+  busy=true; $("more").disabled=true;
+  try{
+    let ref=fdb.collection(VIDEO_COLLECTION).orderBy("createdAt","desc");
+    if(lastDoc) ref=ref.startAfter(lastDoc);
+    const snap=await ref.limit(PAGE).get();
+    if(snap.size<PAGE) done=true;
+    if(snap.docs.length) lastDoc=snap.docs[snap.docs.length-1];
+    snap.docs.forEach(d=>{ const it=toItem(d); if(it) items.push(it); });
+    loadError="";
+    // ei page-e kono video na pele aro load kori
+    if(!done && snap.docs.length && !items.length){ busy=false; await loadMore(); return; }
+  }catch(e){
+    loadError=(e&&e.message)||String(e);
+    console.error("Audio load error:",e);
+  }
+  loaded=true; busy=false; $("more").disabled=false; paint();
+}
+
+/* ---------- Player ---------- */
+function setPP(playing){
+  $("ppIcon").innerHTML=playing?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  const ic=document.querySelector(".item.on .pb svg");
+  if(ic) ic.innerHTML=playing?PAUSE:PLAY;
+}
+function playIndex(idx){
+  const it=items[idx]; if(!it) return;
+  cur=idx;
+  au.src=it.url;
+  au.play().catch(e=>console.warn("Play failed:",e));
+  $("pTitle").textContent=it.title;
+  $("pSub").textContent=it.by;
+  $("player").classList.add("show");
+  $("seek").value=0; $("seek").style.setProperty("--p","0%");
+  $("tCur").textContent="0:00"; $("tDur").textContent="0:00";
+  if("mediaSession" in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:it.by||"",artwork:it.photo&&!it.photo.startsWith("data:")?[{src:it.photo}]:[]});
+  }
+  paint();
+}
+function step(d){
+  if(!items.length) return;
+  let n=cur+d;
+  if(n<0) n=0;
+  if(n>=items.length){
+    if(!done){ loadMore().then(()=>{ if(cur+1<items.length) playIndex(cur+1); }); return; }
+    n=0;
+  }
+  playIndex(n);
+}
+
+au.addEventListener("play",()=>setPP(true));
+au.addEventListener("pause",()=>setPP(false));
+au.addEventListener("loadedmetadata",()=>{ $("tDur").textContent=fmt(au.duration); });
+au.addEventListener("timeupdate",()=>{
+  if(!isFinite(au.duration)||!au.duration) return;
+  const p=au.currentTime/au.duration*100;
+  $("seek").value=p; $("seek").style.setProperty("--p",p+"%");
+  $("tCur").textContent=fmt(au.currentTime);
+});
+au.addEventListener("ended",()=>{ if(repeat){ au.currentTime=0; au.play(); } else step(1); });
+au.addEventListener("error",()=>{ setPP(false); });
+$("seek").addEventListener("input",e=>{
+  if(isFinite(au.duration)) au.currentTime=au.duration*e.target.value/100;
+});
+$("pp").onclick=()=>{ if(!au.src) return; au.paused?au.play():au.pause(); };
+$("prev").onclick=()=>{ if(au.currentTime>3) au.currentTime=0; else step(-1); };
+$("next").onclick=()=>step(1);
+$("rep").onclick=()=>{ repeat=!repeat; $("rep").classList.toggle("on",repeat); };
+if("mediaSession" in navigator){
+  navigator.mediaSession.setActionHandler("play",()=>au.play());
+  navigator.mediaSession.setActionHandler("pause",()=>au.pause());
+  navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+  navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+}
+
+/* ---------- UI ---------- */
+$("back").onclick=()=>{ history.length>1?history.back():location.href="index.html"; };
+let tm; $("q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(paint,150)});
+$("clr").onclick=()=>{$("q").value="";paint();$("q").focus()};
+$("more").onclick=loadMore;
+$("list").addEventListener("click",e=>{
+  const el=e.target.closest(".item"); if(!el) return;
+  const it=shown[+el.dataset.i]; if(!it) return;
+  const idx=items.indexOf(it);
+  if(idx===cur){ au.paused?au.play():au.pause(); } else playIndex(idx);
+});
+
+auth.onAuthStateChanged(u=>{
+  if(!u){ location.href=LOGIN_PAGE; return; }
+  skeleton(); loadMore();
+});
+</script>
+<script src="footer.js"></script>
+</body>
+</html>

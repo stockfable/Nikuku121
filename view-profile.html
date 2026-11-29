@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+:root{
+  --bg:#0a0a0c; --card:#16161a; --card2:#1f1f24; --ac:#e5b83b; --ac2:#f7d77a; --mut:#8e8e93; --text:#fff;
+  --border:rgba(229,184,59,0.15); --radius:16px;
+}
+body.pending{visibility:hidden}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:90px}
+.wrap{max-width:480px;margin:0 auto}
+
+/* Cover & Avatar */
+.cover{height:150px;background:#1c1c22 center/cover;position:relative;border-bottom:1px solid var(--border)}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,var(--bg))}
+.cbtn{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:12px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--border);background:rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.head{display:flex;align-items:flex-end;gap:22px;padding:0 16px;margin-top:-40px;position:relative;z-index:3;margin-bottom:8px}
+.avatar{width:80px;height:80px;flex:none;position:relative}
+#frameSlot{position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center}
+.fb-av{width:80px;height:80px;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--ac)}
+.who{min-width:0;padding-bottom:4px;display:flex;flex-direction:column}
+.name{font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uid{font-size:12px;color:var(--mut);margin-top:2px;cursor:pointer}
+.vipb{display:inline-block;align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:12px;
+  background:linear-gradient(135deg,var(--ac),#b8860b);color:#000;font-size:11px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 2px 8px rgba(229,184,59,.3)}
+
+/* Action buttons */
+.actions{display:flex;gap:10px;margin:14px 16px 0}
+.ab{flex:1;min-width:0;height:42px;border-radius:21px;border:1px solid var(--border);background:var(--card);color:#fff;font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,opacity .2s;white-space:nowrap}
+.ab:active{transform:scale(.96)}
+.ab.pri{background:linear-gradient(135deg,var(--ac),#b8860b);color:#000;border-color:transparent;box-shadow:0 4px 14px rgba(229,184,59,.25)}
+.ab.on{background:var(--card2);color:var(--ac)}
+.ab[disabled]{opacity:.55;pointer-events:none}
+.ab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* Stats */
+.stats{display:flex;justify-content:space-around;padding:16px 12px;margin:16px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.stats div{text-align:center;flex:1}
+.stats b{display:block;font-size:16px;font-weight:700}
+.stats span{font-size:11px;color:var(--mut);margin-top:2px;display:block;font-weight:500}
+
+/* Bio & Info */
+.bio{margin:12px 16px 0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-size:14px;line-height:1.5;word-break:break-word;color:#ddd}
+.info-box{margin:12px 16px 0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-size:13px;line-height:1.8;color:#ddd}
+.info-box div{display:none;align-items:center;gap:8px;margin-bottom:6px}
+.info-box div:last-child{margin-bottom:0}
+.info-box span{font-size:15px;color:var(--ac)}
+.info-box b{margin-left:4px;color:#fff}
+
+/* Tabs */
+.tabs{display:flex;margin:20px 16px 0;border-bottom:1px solid var(--border)}
+.tabs button{flex:1;padding:12px 0;background:none;border:0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
+.tabs button.on{color:var(--ac);border-bottom:2px solid var(--ac)}
+
+/* Videos grid */
+.grid-v{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px 3px 0}
+.t{position:relative;aspect-ratio:3/4;background:var(--card);overflow:hidden;cursor:pointer;border-radius:4px}
+.t img,.t video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.t.ph{background:linear-gradient(160deg,#2c2950,#1a1838)}
+.t .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-shadow:0 2px 8px #000a;opacity:.9;pointer-events:none}
+.t .meta{position:absolute;left:5px;bottom:4px;font-size:10px;font-weight:700;text-shadow:0 1px 4px #000}
+.empty-g{text-align:center;color:var(--mut);padding:40px 20px;font-size:13px;grid-column:1/-1}
+.grid-feed{display:block;padding-top:2px}
+
+/* Post card */
+.fb-card{background:var(--bg);padding-bottom:8px;border-bottom:8px solid var(--card);margin-bottom:8px}
+.fb-card-head{display:flex;align-items:center;padding:12px 16px}
+.fb-card-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;margin-right:10px;border:1px solid var(--border)}
+.fb-card-head .info{display:flex;flex-direction:column}
+.fb-card-head .info b{font-size:15px;font-weight:700}
+.fb-card-head .info span{font-size:12px;color:var(--mut);margin-top:2px}
+.fb-card-text{padding:0 16px 12px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.fb-card-media{width:100%;max-height:500px;object-fit:contain;background:#000;display:block}
+.fb-card-stats{display:flex;justify-content:space-between;padding:10px 16px;font-size:13px;color:var(--mut)}
+.fb-card-actions{display:flex;border-top:1px solid var(--border);margin:0 16px;padding-top:6px}
+.fb-act-btn{flex:1;background:none;border:none;padding:8px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
+.fb-act-btn:active{background:rgba(255,255,255,.05)}
+.fb-act-btn.liked{color:var(--ac)}
+
+/* Friends list */
+.friend-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.friend-item img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:var(--card2)}
+.friend-item .f-name{font-weight:600;font-size:15px}
+
+.notice{margin:12px 16px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--mut);font-size:12.5px;line-height:1.5;display:none}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(22,22,26,.95);backdrop-filter:blur(10px);border:1px solid var(--ac);
+  padding:12px 24px;border-radius:20px;font-size:13px;font-weight:600;display:none;z-index:9999;max-width:90%;text-align:center}
+</style>
+</head>
+<body class="pending">
+<div class="wrap">
+  <div class="cover" id="cover">
+    <button class="cbtn" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+  </div>
+
+  <div class="head">
+    <div class="avatar"><div id="frameSlot"></div></div>
+    <div class="who">
+      <div class="name" id="name">Loading...</div>
+      <div class="uid" id="uid">@user</div>
+      <span class="vipb" id="vipb" style="display:none">VIP 1</span>
+    </div>
+  </div>
+
+  <div class="actions" id="actions" style="display:none">
+    <button class="ab pri" id="btnFollow"><span>Follow</span></button>
+    <button class="ab" id="btnFriend"><span>Add Friend</span></button>
+    <button class="ab" id="btnMsg">
+      <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Message</span>
+    </button>
+  </div>
+
+  <div class="stats">
+    <div><b id="sFollowing">0</b><span>Following</span></div>
+    <div><b id="sFans">0</b><span>Fans</span></div>
+    <div><b id="sFriends">0</b><span>Friends</span></div>
+    <div><b id="sViews">0</b><span>Views</span></div>
+  </div>
+
+  <div class="notice" id="notice"></div>
+  <div class="bio" id="bio" style="display:none"></div>
+
+  <div class="info-box" id="infoBox" style="display:none">
+    <div id="infoLocation"><span>📍</span> Lives in <b id="valLocation"></b></div>
+    <div id="infoSchool"><span>🏫</span> Studied at <b id="valSchool"></b></div>
+    <div id="infoCollege"><span>🎓</span> Studied at <b id="valCollege"></b></div>
+    <div id="infoUni"><span>🏛️</span> Studied at <b id="valUni"></b></div>
+    <div id="infoBirthday"><span>🎂</span> Born on <b id="valBirthday"></b></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-tab="video">Videos</button>
+    <button data-tab="image">Photos</button>
+    <button data-tab="friends">Friends</button>
+  </div>
+
+  <div id="grid" class="grid-v"><div class="empty-g">Loading...</div></div>
+  <div id="friendsContainer" style="display:none"></div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="frames.js"></script>
+<script src="notify.js"></script>
+<script src="likers.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html", OWN_PROFILE="profile.html", CHAT_PAGE="chat.html", COMMENT_PAGE="comments.html";
+/* Open as: view-profile.html?uid=<userId> */
+const T=new URLSearchParams(location.search).get("uid")||new URLSearchParams(location.search).get("id")||"";
+
+const auth=firebase.auth(),db=firebase.database(),fdb=firebase.firestore(),FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)};
+const okImg=u=>/^(https?:|data:image\/)/i.test(u||"");
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3000)}
+
+let me=null, myData={name:"User",photo:""}, U={}, isFollowing=false, isFriend=false, reqSent=false, reqIn=null;
+let cnt={following:null,fans:null,friends:null,views:null};
+let mine=[], tab="video", likedMap={}, shown=[], friendsCache=null;
+
+/* default gold cover (same look as profile.html) */
+const defaultCoverSVG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="none"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#121215"/><stop offset="50%" stop-color="#1a1a20"/><stop offset="100%" stop-color="#050505"/></linearGradient><linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e5b83b" stop-opacity="0.6"/><stop offset="50%" stop-color="#fceabb" stop-opacity="0.2"/><stop offset="100%" stop-color="#b8860b" stop-opacity="0.1"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e5b83b" stop-opacity="0.15"/><stop offset="100%" stop-color="#e5b83b" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/><circle cx="200" cy="150" r="180" fill="url(#glow)"/><circle cx="650" cy="100" r="250" fill="url(#glow)"/><path d="M0,300 L800,300 L800,240 C600,200 500,280 300,200 C150,140 50,180 0,120 Z" fill="url(#gold)"/><circle cx="400" cy="150" r="110" fill="none" stroke="#e5b83b" stroke-opacity="0.15" stroke-width="1.5"/><circle cx="150" cy="80" r="3" fill="#e5b83b" fill-opacity="0.6"/><circle cx="280" cy="250" r="2" fill="#e5b83b" fill-opacity="0.8"/></svg>`);
+function defAvatar(name){
+  const ch=((name||"U").charAt(0).toUpperCase()).replace(/[<>&"']/g,"U");
+  return "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5b83b"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" font-family="Arial,sans-serif" font-size="52" font-weight="700" fill="#000" text-anchor="middle" dominant-baseline="central">'+ch+'</text></svg>');
+}
+
+/* ---------- Render profile ---------- */
+function render(){
+  const name=U.name||U.displayName||U.username||"User";
+  document.title=name;
+  $("name").textContent=name;
+  $("uid").textContent="@user"+(U.userId||T.slice(0,7));
+  const pic=okImg(U.photo)?U.photo:defAvatar(name), lvl=parseInt(U.level)||0;
+  try{
+    if(window.AvatarFrame&&AvatarFrame.wrap) $("frameSlot").innerHTML=AvatarFrame.wrap(pic,lvl,80);
+    else throw 0;
+  }catch(e){
+    const im=document.createElement("img"); im.className="fb-av"; im.alt=""; im.src=pic; $("frameSlot").innerHTML=""; $("frameSlot").appendChild(im);
+  }
+  $("cover").style.backgroundImage='url("'+(okImg(U.cover)?String(U.cover).replace(/["\\\n]/g,""):defaultCoverSVG)+'")';
+  if(lvl||U.level!==undefined){ $("vipb").style.display="inline-block"; $("vipb").textContent="VIP "+(U.level||1); }
+  paintCounts();
+
+  if(U.bio){ $("bio").style.display="block"; $("bio").textContent=U.bio; } else $("bio").style.display="none";
+
+  const info=U.info||{}, map=[["location","infoLocation","valLocation"],["school","infoSchool","valSchool"],["college","infoCollege","valCollege"],["university","infoUni","valUni"],["birthday","infoBirthday","valBirthday"]];
+  let any=false;
+  map.forEach(([k,row,val])=>{ if(info[k]){ any=true; $(row).style.display="flex"; $(val).textContent=info[k]; } else $(row).style.display="none"; });
+  $("infoBox").style.display=any?"block":"none";
+}
+/* Following / Fans / Friends / Views = real counts from Firestore */
+function paintCounts(){
+  const v=(x,f)=>x!==null?fmt(x):(f===undefined?"-":fmt(f));
+  $("sFollowing").textContent=v(cnt.following,U.following);
+  $("sFans").textContent=v(cnt.fans,U.followers);
+  if(cnt.friends!==null) $("sFriends").textContent=fmt(cnt.friends);
+  $("sViews").textContent=v(cnt.views,U.views||U.profileViews);
+}
+function loadCounts(){
+  const size=(q,n)=>q.get().then(s=>s.size).catch(e=>{ console.warn("count "+n+":",e.message); return null; });
+  Promise.all([
+    size(fdb.collection("follows").doc(T).collection("following"),"following"),
+    size(fdb.collection("follows").doc(T).collection("followers"),"fans"),
+    size(fdb.collection("friends").doc(T).collection("list"),"friends"),
+    size(fdb.collection("profileViews").doc(T).collection("viewers"),"views")
+  ]).then(r=>{ cnt={following:r[0],fans:r[1],friends:r[2],views:r[3]}; paintCounts(); });
+}
+function renderButtons(){
+  const f=$("btnFollow"), fr=$("btnFriend");
+  f.querySelector("span").textContent=isFollowing?"Following":"Follow";
+  f.className="ab "+(isFollowing?"on":"pri");
+  fr.querySelector("span").textContent=isFriend?"Friends":reqIn?"Accept":reqSent?"Request sent":"Add Friend";
+  fr.className="ab"+((isFriend||reqSent)?" on":reqIn?" pri":"");
+}
+
+/* ---------- Data loading ---------- */
+const PUBLIC_FIELDS=["name","photo","cover","bio","level","userId","followers","following","views","profileViews","info","verified"];
+async function loadUser(){
+  let data=null, limited=false, err="";
+  const note=e=>{ if(!err) err=(e&&e.message)||String(e); };
+  // 1. whole users/{uid} node
+  try{ const s=await db.ref("users/"+T).once("value"); data=s.val(); }catch(e){ note(e); }
+  // 2. field by field (works when only the public fields are readable)
+  if(!data){
+    const parts=await Promise.all(PUBLIC_FIELDS.map(f=>db.ref("users/"+T+"/"+f).once("value").then(s=>[f,s.val()]).catch(e=>{note(e);return[f,null];})));
+    const o={}; parts.forEach(([k,v])=>{ if(v!==null&&v!==undefined) o[k]=v; });
+    if(Object.keys(o).length) data=o;
+  }
+  // 3. publicUsers
+  if(!data){
+    try{ const s=await db.ref("publicUsers/"+T).once("value"); data=s.val(); limited=!!data; }catch(e){ note(e); }
+  }
+  // 4. basic info from Firestore (friend / following record, a post or a story)
+  if(!data){
+    try{
+      const refs=[fdb.collection("friends").doc(me.uid).collection("list").doc(T),fdb.collection("follows").doc(me.uid).collection("following").doc(T)];
+      for(const r of refs){ const d=await r.get(); if(d.exists){ const v=d.data()||{}; data={name:v.name,photo:v.photo}; limited=true; break; } }
+      if(!data){ const s=await fdb.collection("post").where("uid","==",T).limit(1).get(); if(!s.empty){ const v=s.docs[0].data(); data={name:v.name,photo:v.photo}; limited=true; } }
+      if(!data){ const s=await fdb.collection("stories").where("uid","==",T).limit(1).get(); if(!s.empty){ const v=s.docs[0].data(); data={name:v.userName,photo:v.userPhoto}; limited=true; } }
+    }catch(e){ note(e); }
+  }
+  if(!data){
+    $("name").textContent="User not found";
+    $("grid").innerHTML='<div class="empty-g">This profile is not available.<br><br><small>uid: '+esc(T)+(err?'<br>'+esc(err):'')+'</small></div>';
+    console.error("view-profile: no data for",T,err);
+    return false;
+  }
+  U=data;
+  if(limited){ const n=$("notice"); n.style.display="block"; n.textContent="Only basic profile details are visible."; }
+  render();
+  return true;
+}
+async function loadMe(){
+  try{
+    const s=await db.ref("users/"+me.uid).once("value"), m=s.val()||{};
+    myData={name:m.name||me.displayName||(me.email?me.email.split("@")[0]:"User"),photo:m.photo||me.photoURL||""};
+  }catch(e){ myData={name:me.displayName||"User",photo:me.photoURL||""}; }
+}
+async function loadRelations(){
+  if(me&&T===me.uid) return;   // never show Follow / Add Friend / Message on my own profile
+  try{ const d=await fdb.collection("follows").doc(me.uid).collection("following").doc(T).get(); isFollowing=d.exists; }catch(e){ console.warn("follow state:",e.message); }
+  try{ const d=await fdb.collection("friends").doc(me.uid).collection("list").doc(T).get(); isFriend=d.exists; }catch(e){ console.warn("friend state:",e.message); }
+  try{ const d=await fdb.collection("friendSent").doc(me.uid).collection("items").doc(T).get(); reqSent=d.exists; }catch(e){ console.warn("sent state:",e.message); }
+  try{ const d=await fdb.collection("friendRequests").doc(me.uid).collection("items").doc(T).get(); reqIn=d.exists?d.data():null; }catch(e){ console.warn("incoming state:",e.message); }
+  renderButtons(); $("actions").style.display="flex";
+}
+async function loadFriendsList(){
+  if(friendsCache) return friendsCache;
+  try{
+    const s=await fdb.collection("friends").doc(T).collection("list").get();
+    friendsCache=s.docs.map(d=>{const v=d.data()||{};return{uid:d.id,name:v.name||"User",photo:v.photo||""};});
+  }catch(e){ friendsCache=null; throw e; }
+  $("sFriends").textContent=fmt(friendsCache.length);
+  return friendsCache;
+}
+function toItem(d,coll){
+  const v=d.data(),ts=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():0;
+  const base={id:d.id,coll:coll,ts:ts,uid:v.uid||T,name:v.name||U.name||"User",photo:v.photo||U.photo||"",text:v.text||"",likes:v.likeCount||0,comments:v.commentCount||0};
+  if(coll==="post") return Object.assign(base,{kind:"video",thumb:v.thumb||"",url:v.url||"",views:v.viewCount||0});
+  if(v.mediaChunks) return null;
+  return v.mediaUrl?Object.assign(base,{kind:"image",img:v.mediaUrl}):Object.assign(base,{kind:"text"});
+}
+async function loadPosts(){
+  const q=c=>fdb.collection(c).where("uid","==",T).get().then(s=>s.docs.map(d=>toItem(d,c))).catch(()=>[]);
+  const [a,b]=await Promise.all([q("post"),q("posts")]);
+  mine=a.concat(b).filter(Boolean).sort((x,y)=>y.ts-x.ts);
+  try{ const s=await fdb.collection("userLikes").doc(me.uid).get(); likedMap=s.data()||{}; }catch(e){}
+  paint();
+}
+
+/* ---------- Painting ---------- */
+function tile(it,i){
+  let inner="";
+  if(it.thumb) inner='<img src="'+esc(it.thumb)+'" alt="" onerror="this.style.display=\'none\'">';
+  else if(it.url) inner='<video muted playsinline preload="metadata" src="'+esc(it.url)+'#t=0.5"></video>';
+  return '<div class="t v'+(inner?"":" ph")+'" data-open="'+i+'">'+inner+'<span class="play">▶</span>'+
+    (it.views?'<span class="meta">▶ '+fmt(it.views)+'</span>':"")+'</div>';
+}
+function feedCard(it){
+  let media="";
+  if(it.kind==="video"&&it.url) media='<video src="'+esc(it.url)+'" controls playsinline class="fb-card-media"></video>';
+  else if(it.kind==="image"&&it.img) media='<img src="'+esc(it.img)+'" class="fb-card-media" alt="">';
+  const liked=likedMap[it.id]===true;
+  return '<div class="fb-card"><div class="fb-card-head"><img alt="" src="'+esc(okImg(it.photo)?it.photo:defAvatar(it.name))+'">'+
+    '<div class="info"><b>'+esc(it.name)+'</b><span>🌍 Public</span></div></div>'+
+    (it.text?'<div class="fb-card-text">'+esc(it.text)+'</div>':"")+media+
+    '<div class="fb-card-stats"><span class="lk" style="cursor:pointer" onclick="Likers.open(\''+esc(it.coll)+'\',\''+esc(it.id)+'\','+(it.likes||0)+')">❤️ '+it.likes+' Likes</span><span>💬 '+it.comments+' Comments</span></div>'+
+    '<div class="fb-card-actions">'+
+    '<button class="fb-act-btn'+(liked?" liked":"")+'" data-like="'+esc(it.id)+'" data-coll="'+esc(it.coll)+'" data-owner="'+esc(it.uid)+'">'+(liked?"❤️ Liked":"🤍 Like")+'</button>'+
+    '<button class="fb-act-btn" data-comment="'+esc(it.id)+'" data-coll="'+esc(it.coll)+'">💬 Comment</button></div></div>';
+}
+async function paint(){
+  if(tab==="friends"){
+    $("grid").style.display="none"; $("friendsContainer").style.display="block";
+    const fc=$("friendsContainer"); fc.innerHTML='<div class="empty-g">Loading friends...</div>';
+    try{
+      const list=await loadFriendsList();
+      if(tab!=="friends") return;
+      fc.innerHTML=list.length?list.map(f=>'<div class="friend-item" data-uid="'+esc(f.uid)+'"><img alt="" src="'+esc(okImg(f.photo)?f.photo:defAvatar(f.name))+'"><div class="f-name">'+esc(f.name)+'</div></div>').join(""):'<div class="empty-g">No friends yet</div>';
+    }catch(e){ fc.innerHTML='<div class="empty-g">Friends list is not available</div>'; }
+    return;
+  }
+  $("friendsContainer").style.display="none"; $("grid").style.display=tab==="video"?"grid":"block";
+  shown=mine.filter(x=>tab==="image"?(x.kind==="image"||x.kind==="text"):x.kind==="video");
+  if(!shown.length){ $("grid").className="grid-v"; $("grid").innerHTML='<div class="empty-g">No '+(tab==="image"?"photos":"videos")+' yet</div>'; return; }
+  if(tab==="video"){ $("grid").className="grid-v"; $("grid").innerHTML=shown.map(tile).join(""); }
+  else{ $("grid").className="grid-feed"; $("grid").innerHTML=shown.map(feedCard).join(""); }
+}
+
+/* ---------- Actions ---------- */
+function bump(el,d){ const n=parseInt(U[el])||0; U[el]=Math.max(0,n+d); }
+async function toggleFollow(){
+  const btn=$("btnFollow"); btn.disabled=true;
+  const mineRef=fdb.collection("follows").doc(me.uid).collection("following").doc(T);
+  const theirRef=fdb.collection("follows").doc(T).collection("followers").doc(me.uid);
+  const ts=FV.serverTimestamp(), small=p=>okImg(p)&&p.length<60000?p:"";
+  try{
+    if(isFollowing){
+      await mineRef.delete(); try{await theirRef.delete();}catch(e){}
+      isFollowing=false; if(cnt.fans!==null) cnt.fans=Math.max(0,cnt.fans-1); bump("followers",-1); toast("Unfollowed");
+      db.ref("users/"+T+"/followers").transaction(v=>Math.max(0,(v||0)-1)).catch(()=>{});
+      db.ref("users/"+me.uid+"/following").transaction(v=>Math.max(0,(v||0)-1)).catch(()=>{});
+    }else{
+      await mineRef.set({uid:T,name:U.name||"User",photo:small(U.photo),createdAt:ts});
+      try{await theirRef.set({uid:me.uid,name:myData.name,photo:small(myData.photo),createdAt:ts});}catch(e){}
+      isFollowing=true; if(cnt.fans!==null) cnt.fans++; bump("followers",1); toast("Following ✨"); Notify.send("follow",T,{});
+      db.ref("users/"+T+"/followers").transaction(v=>(v||0)+1).catch(()=>{});
+      db.ref("users/"+me.uid+"/following").transaction(v=>(v||0)+1).catch(()=>{});
+    }
+  }catch(e){ toast("Failed: "+e.message); }
+  btn.disabled=false; renderButtons(); render();
+}
+async function toggleFriend(){
+  const btn=$("btnFriend"); btn.disabled=true;
+  const myFriend=fdb.collection("friends").doc(me.uid).collection("list").doc(T);
+  const hisFriend=fdb.collection("friends").doc(T).collection("list").doc(me.uid);
+  const incoming=fdb.collection("friendRequests").doc(me.uid).collection("items").doc(T);   // he asked me
+  const outgoingReq=fdb.collection("friendRequests").doc(T).collection("items").doc(me.uid); // I asked him
+  const outgoingMirror=fdb.collection("friendSent").doc(me.uid).collection("items").doc(T);
+  const hisMirror=fdb.collection("friendSent").doc(T).collection("items").doc(me.uid);
+  const ts=FV.serverTimestamp(), small=p=>okImg(p)&&p.length<60000?p:"";
+  try{
+    if(isFriend){
+      if(!confirm("Remove "+(U.name||"this user")+" from your friends?")){ btn.disabled=false; return; }
+      await myFriend.delete(); try{await hisFriend.delete();}catch(e){}
+      isFriend=false; toast("Removed from friends");
+      if(cnt.friends!==null) cnt.friends=Math.max(0,cnt.friends-1);
+    }else if(reqIn){                       // accept his request
+      await myFriend.set({uid:T,name:U.name||"User",photo:small(U.photo),createdAt:ts});
+      try{await hisFriend.set({uid:me.uid,name:myData.name,photo:small(myData.photo),createdAt:ts});}catch(e){}
+      await incoming.delete(); try{await hisMirror.delete();}catch(e){}
+      isFriend=true; reqIn=null; toast("You are now friends ✨"); Notify.send("friend_accept",T,{});
+      if(cnt.friends!==null) cnt.friends++;
+    }else if(reqSent){                     // cancel my request
+      await outgoingReq.delete(); try{await outgoingMirror.delete();}catch(e){}
+      reqSent=false; toast("Request cancelled");
+    }else{                                 // send a request (goes to his Friends page)
+      await outgoingReq.set({uid:me.uid,name:myData.name,photo:small(myData.photo),t:ts});
+      try{await outgoingMirror.set({uid:T,name:U.name||"User",photo:small(U.photo),t:ts});}catch(e){}
+      reqSent=true; toast("Friend request sent ✨"); Notify.send("friend_request",T,{});
+    }
+    friendsCache=null; paintCounts();
+  }catch(e){ toast("Failed: "+e.message); }
+  btn.disabled=false; renderButtons();
+}
+async function handleLike(btn){
+  const id=btn.dataset.like, coll=btn.dataset.coll, owner=btn.dataset.owner;
+  const likeRef=fdb.collection("userLikes").doc(me.uid), postRef=fdb.collection(coll).doc(id), was=likedMap[id]===true;
+  btn.disabled=true;
+  try{
+    if(was){
+      await likeRef.set({[id]:FV.delete()},{merge:true}); await postRef.update({likeCount:FV.increment(-1)}); Likers.record(coll,id,false);
+      delete likedMap[id]; btn.classList.remove("liked"); btn.textContent="🤍 Like";
+    }else{
+      await likeRef.set({[id]:true},{merge:true}); await postRef.update({likeCount:FV.increment(1)}); Likers.record(coll,id,true);
+      likedMap[id]=true; btn.classList.add("liked"); btn.textContent="❤️ Liked";
+      Notify.send("like",owner,{videoId:id});
+    }
+    const it=mine.find(x=>x.id===id&&x.coll===coll);
+    if(it){ it.likes=Math.max(0,it.likes+(was?-1:1)); const l=btn.closest(".fb-card").querySelector(".lk"); if(l) l.textContent="❤️ "+it.likes+" Likes"; }
+  }catch(e){ toast("Like failed: "+e.message); }
+  btn.disabled=false;
+}
+
+/* ---------- Events ---------- */
+$("btnFollow").onclick=toggleFollow;
+$("btnFriend").onclick=toggleFriend;
+$("btnMsg").onclick=()=>{ location.href=CHAT_PAGE+"?uid="+encodeURIComponent(T); };
+$("back").onclick=()=>{ history.length>1?history.back():location.href="index.html"; };
+$("uid").onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText($("uid").textContent.replace("@user","")); toast("ID copied"); };
+$("tabs").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  tab=b.dataset.tab; paint();
+};
+$("grid").addEventListener("click",e=>{
+  const lk=e.target.closest("[data-like]"); if(lk){ handleLike(lk); return; }
+  const cm=e.target.closest("[data-comment]"); if(cm){ location.href=COMMENT_PAGE+"?v="+encodeURIComponent(cm.dataset.comment)+"&c="+encodeURIComponent(cm.dataset.coll); return; }
+  const t=e.target.closest(".t"); if(!t) return;
+  const it=shown[+t.dataset.open]; if(it&&it.url) window.open(it.url,"_blank");
+});
+$("friendsContainer").addEventListener("click",e=>{
+  const f=e.target.closest(".friend-item"); if(!f) return;
+  location.href=f.dataset.uid===me.uid?OWN_PROFILE:"view-profile.html?uid="+encodeURIComponent(f.dataset.uid);
+});
+
+/* Profile view = profileViews/{T}/viewers/{me}  (one doc per visitor). Notification only the first time. */
+async function trackProfileView(){
+  try{
+    const r=fdb.collection("profileViews").doc(T).collection("viewers").doc(me.uid);
+    const first=!(await r.get()).exists;
+    const ph=myData.photo;
+    await r.set({uid:me.uid,name:myData.name,photo:(okImg(ph)&&ph.length<40000)?ph:"",t:FV.serverTimestamp()});
+    if(first){ Notify.send("profile_view",T); if(cnt.views!==null){ cnt.views++; paintCounts(); } }
+  }catch(e){ console.warn("View tracking failed:",e.message); }
+}
+
+setTimeout(()=>document.body.classList.remove("pending"),6000);
+auth.onAuthStateChanged(async user=>{
+  if(!user){ location.href=LOGIN_PAGE; return; }
+  me=user;
+  if(!T){ document.body.classList.remove("pending"); $("name").textContent="No user selected"; $("grid").innerHTML='<div class="empty-g">Missing ?uid= in the URL.</div>'; return; }
+  if(T===me.uid){ location.replace(OWN_PROFILE); return; }   // my own account -> profile.html (page stays hidden, no flash)
+  document.body.classList.remove("pending");
+  await loadMe();
+  const ok=await loadUser(); if(!ok) return;
+  loadRelations(); loadPosts(); loadCounts(); trackProfileView();
+  loadFriendsList().catch(()=>{ $("sFriends").textContent="-"; });
+});
+</script>
+<script src="footer.js"></script>
+</body>
+</html>

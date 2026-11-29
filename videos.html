@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Videos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--nav:calc(62px + env(safe-area-inset-bottom,0px));--top:calc(58px + env(safe-area-inset-top,0px));--ac:#12b886}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* top - Updated to match TikTok style */
+.top{position:fixed;top:0;left:0;right:0;height:var(--top);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) 16px 0;background:#000;z-index:10}
+#adtop{flex:1;min-width:0;height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#0d0d0d;margin:0 15px}
+
+/* New Text Tab Style */
+.nav-tab{
+  color:#888;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  text-decoration:none;
+  position:relative;
+  padding:8px 0;
+  transition:color 0.2s;
+  cursor:pointer;
+}
+.nav-tab:active { color:#fff; }
+.nav-tab.active { color:#fff; }
+.nav-tab.active::after {
+  content:'';
+  position:absolute;
+  bottom:-2px;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  height:3px;
+  background:#fff;
+  border-radius:2px;
+}
+
+/* feed */
+#feed{position:fixed;left:0;right:0;top:var(--top);bottom:var(--nav);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden}
+.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;background:#000}
+.shadebot{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.pp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+.slide.paused .pp{opacity:.8}
+.ld{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#ccc;font-size:15px;z-index:2;pointer-events:none;text-align:center;padding:0 30px;text-shadow:0 1px 4px #000}
+.slide.loadingv .ld,.slide.failed .ld{display:flex}
+.slide.failed .ld{color:#ffb4b4}
+.side{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:3}
+.av{position:relative;width:58px;height:58px;cursor:pointer}
+.avf{display:block}
+.fbtn{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;border:2px solid #000;
+  background:linear-gradient(135deg,#fe3978,#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0;transition:background .25s}
+.fbtn svg{width:13px;height:13px}
+.fbtn.done{background:#16a34a}
+.fbtn.hide{display:none}
+.act{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:600;cursor:pointer;text-shadow:0 1px 3px #000a}
+.act svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));transition:transform .2s}
+.act:active svg{transform:scale(.85)}
+.act svg .dot{fill:#fff;stroke:none}
+.act.liked svg{filter:drop-shadow(0 0 6px rgba(255,45,85,.75));animation:pop .35s}
+.act.liked svg .hp{fill:url(#gLike);stroke:#ff4d6d}
+.act.saved svg{filter:drop-shadow(0 0 6px rgba(255,200,60,.7));animation:pop .35s}
+.act.saved svg .bp{fill:url(#gSave);stroke:#ffd54a}
+@keyframes pop{50%{transform:scale(1.28)}}
+.audbtn{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.35);z-index:4;box-shadow:0 2px 8px #0008}
+.audbtn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.audbtn:active{transform:scale(.9)}
+.cap{position:absolute;left:68px;right:96px;bottom:16px;z-index:3;text-shadow:0 1px 3px #000a}
+.cap b{font-size:17px;display:block;margin-bottom:4px}
+.cap p{font-size:15px;line-height:1.35;max-height:4.2em;overflow:hidden;word-break:break-word}
+.rdy{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--ac);z-index:4;transition:width .2s}
+
+/* ad inside video */
+.adwrap{position:relative;background:transparent;border-radius:6px;overflow:hidden;line-height:0;flex:none}
+.adwrap iframe{border:0;display:block;max-width:100%}
+.adlbl{position:absolute;top:0;left:0;font-size:8px;line-height:11px;background:#000a;color:#fff;padding:0 4px;border-radius:0 0 6px 0;z-index:2}
+
+.vip{display:inline-block;padding:1px 7px;border-radius:10px;background:linear-gradient(135deg,#f5b942,#e08a00);color:#1a1000;font-size:11px;font-weight:800;vertical-align:middle}
+.side .vip{position:relative;z-index:4;margin:6px 0 -4px;border:2px solid #000;box-shadow:0 1px 4px #0008}
+#empty{position:fixed;left:0;right:0;top:var(--top);bottom:var(--nav);display:flex;align-items:center;justify-content:center;text-align:center;color:#888;padding:30px;line-height:1.6;pointer-events:none}
+
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:50}
+.sheet.open{display:flex;align-items:flex-end}
+.panel{background:#151515;width:100%;max-width:480px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.panel h3{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 span{cursor:pointer;color:#aaa;font-size:22px}
+.panel label{display:block;font-size:13px;color:#aaa;margin:12px 0 5px}
+.panel input[type=text],.panel input[type=url],.panel textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid #2c2c2c;background:#0c0c0c;color:#fff;font-size:15px;font-family:inherit}
+.panel textarea{min-height:90px;resize:vertical;font-size:13px}
+.panel input[type=file]{width:100%;font-size:14px;color:#ccc}
+.hint{font-size:12px;color:#777;margin-top:4px;line-height:1.4}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;color:#ddd}
+.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5}
+#pProg{font-size:13px;color:#7ff0d3;margin-top:8px;min-height:18px}
+#cmList{height:42vh;overflow:auto;margin-bottom:10px}
+.cmi{padding:7px 0;font-size:14px;line-height:1.4;border-bottom:1px solid #222}.cmi b{color:#9aa}
+.cmrow{display:flex;gap:8px}.cmrow input{flex:1}
+.cmrow button{padding:0 18px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:700}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000d;border:1px solid #333;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:90;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- Updated Top Bar -->
+<div class="top">
+  <a class="nav-tab" href="videos.html?tab=friend" id="btnFriend">FRIEND</a>
+  <div id="adtop"></div>
+  <a class="nav-tab active" href="videos.html" id="btnRank">RANK</a>
+</div>
+
+<!-- shared gradients for like / save icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gLike" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b9d"/><stop offset="1" stop-color="#ff1744"/></linearGradient>
+  <linearGradient id="gSave" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+</defs></svg>
+
+<div id="feed"></div>
+<div id="empty">Loading...</div>
+
+<!-- Post sheet -->
+<div class="sheet" id="postSheet">
+  <div class="panel">
+    <h3>New video <span id="postClose">✕</span></h3>
+    <label>Video file (max 10MB)</label>
+    <input type="file" id="pFile" accept="video/*">
+    <label>অথবা video link (https://...mp4)</label>
+    <input type="url" id="pUrl" placeholder="https://example.com/video.mp4">
+    <label>Caption</label>
+    <input type="text" id="pCap" maxlength="200" placeholder="Write something...">
+    <label>Tomar Adsterra ad code (optional)</label>
+    <textarea id="pAd" placeholder="Adsterra banner code ekhane paste koro"></textarea>
+    <div class="hint">Video dekhar somoy ad ta upore dekhabe, earning tomar. Chikon banner (320x50 / 468x60) code dao.</div>
+    <label class="chk"><input type="checkbox" id="pSave" checked> Ad code ta save rakho</label>
+    <div id="pProg"></div>
+    <button class="go" id="pBtn">Post</button>
+  </div>
+</div>
+
+<!-- Comments sheet -->
+<div class="sheet" id="cmSheet">
+  <div class="panel">
+    <h3>Comments <span id="cmClose">✕</span></h3>
+    <div id="cmList"></div>
+    <div class="cmrow"><input type="text" id="cmInput" maxlength="300" placeholder="Add comment..."><button id="cmSend">Send</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="frames.js"></script>
+<script src="likers.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain: "dating-3182f.firebaseapp.com",
+  databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId: "dating-3182f",
+  appId: "1:442014957178:web:3eefba4ac486583c63c5c3"
+};
+const LOGIN_PAGE = "login.html";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database(), fdb = firebase.firestore();
+const AD_HOSTS = ["bicea.org"]; // Adsterra script host(gulo) ekhane add koro, onno host e ad cholbe na
+const FV = firebase.firestore.FieldValue, CH = 700000, MAXMB = 10;
+
+/* ---- TikTok-style preloading settings ---- */
+const AHEAD = 5;        // videos after the current one that are always downloaded first
+const EXTRA = 5;        // more videos downloaded in the background after those
+const KEEP = 8;         // videos farther than this from the current one are released from memory
+const MAXVID = 2;       // videos downloading at the same time (the current one always goes first)
+const CHUNKPAR = 3;     // chunks downloading at the same time for one video
+const CACHE_MB = 200;   // saved on the phone so they open instantly next time, even offline
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2200)}
+/* ---------- notifications (Firestore: notifications/{ownerUid}/items) ---------- */
+function notify(toUid,type,videoId,text,docId){
+  if(!me||!toUid||toUid===me.uid) return;      // no notification for your own video
+  const col=fdb.collection("notifications").doc(toUid).collection("items");
+  const data={type:type,fromUid:me.uid,fromName:meData.name||"User",fromPhoto:meData.photo||"",
+              videoId:videoId,text:(text||"").slice(0,120),t:FV.serverTimestamp(),read:false};
+  (docId?col.doc(docId).set(data):col.add(data)).catch(e=>console.warn("notify:",e.message));
+}
+function fmt(n){n=Math.max(+n||0,0);return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)}
+
+let me=null, meData={}, myRef=null, liked={}, saved={}, soundOn=true, autoMuted=false, activeSlide=null, gotSnap=false;
+const slides={};
+const WANT=new URLSearchParams(location.search).get("v");   // video.html?v=ID opens that video first
+
+/* ---------- sound: ON by default; if the browser blocks it, play muted and turn it on at the first tap ---------- */
+function updSoundBtn(){}   // sound button removed from the top bar
+function playVid(vid){
+  vid.muted=!soundOn||autoMuted;
+  const p=vid.play();
+  if(p&&p.catch) p.catch(()=>{
+    if(!vid.muted){ autoMuted=true; vid.muted=true; updSoundBtn(); vid.play().catch(()=>{}); }
+  });
+}
+function unlockSound(){
+  if(!autoMuted) return;
+  autoMuted=false; soundOn=true; updSoundBtn();
+  document.querySelectorAll(".slide video").forEach(v=>v.muted=false);
+}
+["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,e=>{
+  if(e.target&&e.target.closest&&e.target.closest("#sound")) return;
+  unlockSound();
+},{passive:true}));
+
+/* ---------- author profile (name, photo, VIP level) from Realtime Database users/{uid} ---------- */
+const profCache={};
+function profOf(uid){
+  if(!uid) return Promise.resolve(null);
+  if(!profCache[uid]) profCache[uid]=db.ref("users/"+uid).once("value").then(s=>s.val()).catch(e=>{console.warn("profile:",e.message);return null;});
+  return profCache[uid];
+}
+function vipOf(u){ // reads a stored level; send profile.html if your level is calculated from views
+  if(!u) return 0;
+  const n=+(u.vipLevel!=null?u.vipLevel:u.vip!=null?u.vip:u.level!=null?u.level:0);
+  return n>0?Math.floor(n):0;
+}
+const pick1=(o,k)=>{for(const x of k) if(o&&o[x]) return o[x]; return "";};
+const AVS=58;   // avatar + frame size (px)
+const IC={
+  like:'<svg viewBox="0 0 24 24"><path class="hp" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  cm:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><circle class="dot" cx="8.5" cy="12" r="1.2"/><circle class="dot" cx="12" cy="12" r="1.2"/><circle class="dot" cx="15.5" cy="12" r="1.2"/></svg>',
+  sv:'<svg viewBox="0 0 24 24"><path class="bp" d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  sh:'<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
+};
+function avSrc(photo,name){
+  if(/^(https?:|data:image\/)/i.test(photo||"")) return esc(photo);
+  const ch=esc(String(name||"U").charAt(0).toUpperCase()||"U");
+  return "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#12b886"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">'+ch+'</text></svg>');
+}
+async function applyProfile(d){
+  const u=await profOf(d._v&&d._v.uid); if(!u) return;
+  const name=pick1(u,["name","username","displayName","fullName"])||(d._v&&d._v.name)||"User";
+  const photo=pick1(u,["photo","photoURL","avatar","profilePic","image","profileImage"]);
+  const av=d.querySelector(".av"), slot=d.querySelector(".avf"), b=d.querySelector(".cap b");
+  const lv=vipOf(u);
+  if(slot) slot.innerHTML=AvatarFrame.wrap(avSrc(photo,name),lv,AVS);   // level frame
+  if(b) b.textContent="@"+name;
+  if(av && lv>0 && !d.querySelector(".side .vip")){ const t=document.createElement("span"); t.className="vip"; t.textContent="VIP "+lv; av.insertAdjacentElement("afterend",t); }
+}
+
+/* ---------- follow (Firestore: follows/{me}/following/{uid}) ---------- */
+let following={};
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function updFollow(){
+  document.querySelectorAll(".slide").forEach(d=>{
+    const b=d.querySelector(".fbtn"); if(!b) return;
+    const u=d._v&&d._v.uid;
+    const show=!!(me&&u&&u!==me.uid&&!following[u]);
+    b.classList.toggle("hide",!show);
+    if(show){ b.classList.remove("done"); b.innerHTML=PLUS; }
+  });
+}
+
+/* ---------- phone storage (IndexedDB): downloaded videos + last feed ---------- */
+const IDB={
+  open(){
+    if(this.p) return this.p;
+    return this.p=new Promise(res=>{
+      try{
+        const r=indexedDB.open("videoCache",1);
+        r.onupgradeneeded=()=>{r.result.createObjectStore("blobs");r.result.createObjectStore("meta");};
+        r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null);
+      }catch(e){res(null)}
+    });
+  },
+  async op(store,mode,fn){
+    const d=await this.open(); if(!d) return null;
+    return new Promise(res=>{
+      try{
+        const q=fn(d.transaction(store,mode).objectStore(store));
+        q.onsuccess=()=>res(q.result===undefined?null:q.result); q.onerror=()=>res(null);
+      }catch(e){res(null)}
+    });
+  },
+  get(id){return this.op("blobs","readonly",s=>s.get(id))},
+  put(id,rec){return this.op("blobs","readwrite",s=>s.put(rec,id))},
+  del(id){return this.op("blobs","readwrite",s=>s.delete(id))},
+  getMeta(){return this.op("meta","readonly",s=>s.get("feed"))},
+  putMeta(v){return this.op("meta","readwrite",s=>s.put(v,"feed"))},
+  async prune(){
+    const d=await this.open(); if(!d) return;
+    const rows=[];
+    await new Promise(res=>{
+      try{
+        const c=d.transaction("blobs","readonly").objectStore("blobs").openCursor();
+        c.onsuccess=()=>{const cur=c.result; if(cur){rows.push({k:cur.key,t:cur.value.t||0,size:cur.value.size||0});cur.continue();}else res();};
+        c.onerror=()=>res();
+      }catch(e){res()}
+    });
+    let total=rows.reduce((a,r)=>a+r.size,0); const cap=CACHE_MB*1048576;
+    rows.sort((a,b)=>a.t-b.t);
+    for(const r of rows){ if(total<=cap) break; await this.del(r.k); total-=r.size; }
+  }
+};
+
+/* ---------- Adsterra code parser (only key / src / size are used, never raw code) ---------- */
+function parseAd(raw){
+  raw=(raw||"").trim(); if(!raw) return null;
+  const km=raw.match(/[a-f0-9]{32}/i); if(!km) return null;
+  const key=km[0];
+  let src=null;
+  const sm=raw.match(/src\s*=\s*["'](https:\/\/[^"'\s<>]+)["']/i);
+  if(sm && sm[1].indexOf(key)>-1) src=sm[1];
+  if(!src) src="https://bicea.org/22/"+key;
+  const wm=raw.match(/['"]width['"]\s*:\s*(\d+)/), hm=raw.match(/['"]height['"]\s*:\s*(\d+)/);
+  let w=wm?+wm[1]:300, h=hm?+hm[1]:250;
+  w=Math.min(Math.max(w,1),1000); h=Math.min(Math.max(h,1),1000);
+  return {key,src,w,h};
+}
+
+const adCache={};
+async function authorAd(uid){
+  if(!uid) return null;
+  if(uid in adCache) return adCache[uid];
+  let r=null;
+  try{
+    const d=await fdb.collection("adSettings").doc(uid).get();
+    if(d.exists && d.data().adAllPosts){
+      const a=parseAd(d.data().adCode);
+      if(a) r={adKey:a.key,adSrc:a.src,adW:a.w,adH:a.h};
+    }
+  }catch(e){ console.warn("adSettings:",e.message); if(/permission/i.test(e.message)&&!authorAd.w){ authorAd.w=1; toast("adSettings read rule nai: Firestore rules-e add koro"); } }
+  adCache[uid]=r; return r;
+}
+function adHTML(w,h,sc,origin){
+  return '<div class="adwrap" style="width:'+w+'px;height:'+h+'px;transform:scale('+sc+');transform-origin:'+origin+'"><span class="adlbl">Ad</span><iframe scrolling="no" width="'+w+'" height="'+h+'" style="border:0;display:block"></iframe></div>';
+}
+function adDoc(key,src,w,h){
+  return '<!doctype html><html><body style="margin:0;background:transparent"><script>atOptions={"key":"'+key+'","format":"iframe","height":'+h+',"width":'+w+',"params":{}};<\/script><script src="'+src+'"><\/script></body></html>';
+}
+async function setTopAd(slide){
+  const box=$("adtop"); box.innerHTML="";
+  let v=slide&&slide._v; if(!v) return;
+  if(!v.adKey){ // video has no ad of its own: use the author's "All posts" ad
+    const a=await authorAd(v.uid);
+    if(!a || slide!==activeSlide) return;
+    v=a;
+  }
+  const key=String(v.adKey), src=String(v.adSrc||"");
+  if(!/^[a-f0-9]{32}$/i.test(key) || !/^https:\/\/[a-z0-9.\-]+\/[\w\/.\-]*$/i.test(src) || src.indexOf(key)<0){ console.warn("ad skipped: bad key/src"); return; }
+  let host=""; try{ host=new URL(src).hostname; }catch(_){ return; }
+  if(AD_HOSTS.indexOf(host)<0){ console.warn("ad skipped: host not allowed ->",host); return; }
+  const w=Math.min(Math.max(+v.adW||320,1),1000), h=Math.min(Math.max(+v.adH||50,1),1000);
+  if(h<=100){ // slim banner: top slot
+    const r=box.getBoundingClientRect();
+    const sc=Math.min(1,(r.width||240)/w,(r.height||46)/h);
+    box.innerHTML=adHTML(w,h,sc,"center center");
+    box.querySelector("iframe").srcdoc=adDoc(key,src,w,h);
+  } else {   // too tall for the top slot: never shown over the video
+    console.warn("ad skipped: "+w+"x"+h+" is too tall, use a 320x50 / 468x60 banner");
+  }
+}
+
+/* ---------- video loading engine ---------- */
+const order = () => [...$("feed").children];
+const idxOf = s => order().indexOf(s);
+
+function status(s,text,fail){
+  s.querySelector(".ld").textContent=text;
+  s.classList.toggle("failed",!!fail);
+  s.classList.add("loadingv");
+}
+function attach(s,url){
+  const vid=s.querySelector("video");
+  s._loaded=true; s._failed=false; s.classList.remove("failed");
+  if(url.indexOf("blob:")===0) s._blobUrl=url;
+  vid.preload="auto"; vid.src=url;
+  if(s.dataset.active==="1"){ s.classList.add("loadingv"); s.querySelector(".ld").textContent="Starting…"; playVid(vid); }
+  else s.classList.remove("loadingv");
+}
+function release(s){
+  if(!s._v||!s._v.chunks||!s._loaded) return;
+  const vid=s.querySelector("video");
+  try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(_){}
+  if(s._blobUrl){ URL.revokeObjectURL(s._blobUrl); s._blobUrl=null; }
+  s._loaded=false; s._p=null; s._parts=null;
+}
+
+function b64ToU8(b){const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u}
+async function fetchChunk(id,i){
+  for(let a=0;a<5;a++){
+    try{
+      const d=await fdb.collection("post").doc(id).collection("chunks").doc(String(i).padStart(4,"0")).get();
+      if(!d.exists) throw new Error("missing part "+i);
+      return d.data().d;
+    }catch(e){ if(a===4) throw e; await sleep(700*(a+1)); }
+  }
+}
+
+function loadVideo(s){
+  if(s._p) return s._p;
+  const v=s._v||{}, id=s.dataset.id;
+  s._p=(async()=>{
+    // link videos: just point the player at it, the browser buffers it
+    if(!v.chunks){ if(/^https:\/\//i.test(v.url||"")) attach(s,v.url); return; }
+    if(s.dataset.active==="1") status(s,"Loading…");
+
+    // 1) already saved on this phone?
+    const hit=await IDB.get(id);
+    if(hit && hit.blob){ hit.t=Date.now(); IDB.put(id,hit); attach(s,URL.createObjectURL(hit.blob)); return; }
+
+    // 2) download all parts, a few at a time, with retries; finished parts are kept if it has to retry
+    const n=v.chunks, parts=s._parts||(s._parts=new Array(n));
+    const todo=[]; for(let i=0;i<n;i++) if(!parts[i]) todo.push(i);
+    let done=n-todo.length;
+    const worker=async()=>{
+      while(todo.length){
+        const i=todo.shift();
+        try{ parts[i]=b64ToU8(await fetchChunk(id,i)); }
+        catch(e){ todo.length=0; throw e; }
+        done++;
+        const pct=Math.round(done/n*100);
+        s.querySelector(".rdy").style.width=pct+"%";
+        if(s.dataset.active==="1") status(s,"Loading "+pct+"%");
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(CHUNKPAR,Math.max(todo.length,1))},worker));
+    const blob=new Blob(parts,{type:v.mime||"video/mp4"});
+    s._parts=null;
+    IDB.put(id,{blob,t:Date.now(),size:blob.size}).then(()=>IDB.prune());
+    s.querySelector(".rdy").style.width="0";
+    attach(s,URL.createObjectURL(blob));
+  })().catch(err=>{
+    s._p=null; s._failed=true; s._tries=(s._tries||0)+1;
+    status(s,"Couldn’t load ("+(err&&err.message?err.message:"network")+"). Tap to retry",true);
+    if(s._tries<3) setTimeout(()=>{ if(s._failed && s.isConnected){ s._failed=false; s.classList.remove("failed"); if(s.dataset.active==="1") status(s,"Loading…"); pump(); } },6000*s._tries);
+  });
+  return s._p;
+}
+
+let running=0;
+function pump(){
+  const list=order(); if(!list.length) return;
+  let cur=activeSlide?list.indexOf(activeSlide):0; if(cur<0) cur=0;
+  const saveData=navigator.connection&&navigator.connection.saveData;
+  const want=[];
+  for(let k=0;k<=AHEAD;k++) want.push(cur+k);
+  want.push(cur-1);
+  if(!saveData) for(let k=AHEAD+1;k<=AHEAD+EXTRA;k++) want.push(cur+k);
+  for(const i of want){
+    const s=list[i]; if(!s||s._loaded||s._p||s._failed) continue;
+    const isCur=s===activeSlide, linkOnly=!(s._v&&s._v.chunks);
+    if(linkOnly && i-cur>AHEAD) continue;
+    if(!isCur && !linkOnly && running>=MAXVID) break;
+    if(linkOnly){ loadVideo(s); continue; }
+    running++;
+    loadVideo(s).finally(()=>{ running--; pump(); });
+  }
+  // free memory of slides far from the current one
+  list.forEach((s,i)=>{ if(Math.abs(i-cur)>KEEP) release(s); });
+}
+
+const io=new IntersectionObserver(es=>{
+  es.forEach(en=>{
+    const s=en.target, vid=s.querySelector("video");
+    if(en.isIntersecting && en.intersectionRatio>=.6){
+      s.dataset.active="1"; activeSlide=s;
+      vid.muted=!soundOn||autoMuted;
+      if(s._loaded){ playVid(vid); s.classList.remove("paused"); }
+      else if(s._p && !s._failed) status(s,"Loading…");
+      pump();
+      setTopAd(s);
+    } else { s.dataset.active="0"; vid.pause(); }
+  });
+},{root:$("feed"),threshold:[0,.6,1]});
+
+function makeSlide(id,v){
+  const d=document.createElement("div");
+  d.className="slide"; d.dataset.id=id; d._v=v;
+  const name=v.name||"User";
+  d.innerHTML=
+   '<video playsinline loop muted preload="none"></video><div class="pp">▶</div><div class="ld">Loading video...</div><div class="shadebot"></div><div class="rdy"></div>'+
+   '<div class="side">'+
+     '<div class="av" data-prof="'+esc(v.uid)+'"><div class="avf">'+AvatarFrame.wrap(avSrc(v.photo,name),0,AVS)+'</div><button class="fbtn hide" data-follow aria-label="Follow">'+PLUS+'</button></div>'+
+     '<button class="act'+(liked[id]?" liked":"")+'" data-like>'+IC.like+'<span class="lc">'+fmt(v.likeCount)+'</span></button>'+
+     '<button class="act" data-cm>'+IC.cm+'<span class="cc">'+fmt(v.commentCount)+'</span></button>'+
+     '<button class="act'+(saved[id]?" saved":"")+'" data-save>'+IC.sv+'<span class="sc">'+fmt(v.saveCount)+'</span></button>'+
+     '<button class="act" data-sh>'+IC.sh+'<span>Share</span></button>'+
+   '</div>'+
+   '<a class="audbtn" href="audio.html" aria-label="Audio"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>'+
+   '<div class="cap"><b>@'+esc(name)+'</b><p>'+esc(v.caption||"")+'</p></div>';
+  const vid=d.querySelector("video");
+  vid.addEventListener("waiting",()=>{ if(d._loaded && d.dataset.active==="1"){ d.querySelector(".ld").textContent="Buffering…"; d.classList.add("loadingv"); } });
+  vid.addEventListener("playing",()=>{ d.classList.remove("loadingv","failed"); });
+  vid.addEventListener("canplay",()=>{ if(d.dataset.active!=="1") d.classList.remove("loadingv"); });
+  vid.addEventListener("error",()=>{
+    if(!vid.getAttribute("src")) return;
+    if(d._v&&d._v.chunks) IDB.del(d.dataset.id);   // maybe a broken saved copy: remove it
+    release(d); d._failed=true; d._p=null;
+    status(d,"Couldn’t play this video. Tap to retry",true);
+  });
+  applyProfile(d);
+  return d;
+}
+
+function slim(v){
+  return {uid:v.uid||"",name:v.name||"",photo:v.photo||"",caption:v.caption||"",url:v.url||"",chunks:v.chunks||0,mime:v.mime||"",
+    adKey:v.adKey||"",adSrc:v.adSrc||"",adW:v.adW||0,adH:v.adH||0,likeCount:v.likeCount||0,commentCount:v.commentCount||0,saveCount:v.saveCount||0};
+}
+
+/* make the feed match a list of {id,v}: add new, drop deleted, keep order */
+function syncFeed(list){
+  const feed=$("feed"), ids=new Set(list.map(x=>x.id));
+  for(const id in slides){
+    if(!ids.has(id)){ const d=slides[id]; io.unobserve(d); release(d); if(d===activeSlide) activeSlide=null; d.remove(); delete slides[id]; }
+  }
+  list.forEach((x,i)=>{
+    let d=slides[x.id];
+    if(!d){ d=makeSlide(x.id,x.v); slides[x.id]=d; io.observe(d); }
+    else {
+      d._v=x.v;
+      d.querySelector(".lc").textContent=fmt(x.v.likeCount);
+      d.querySelector(".cc").textContent=fmt(x.v.commentCount);
+      d.querySelector(".sc").textContent=fmt(x.v.saveCount);
+    }
+    const cur=feed.children[i];
+    if(cur!==d) feed.insertBefore(d,cur||null);
+  });
+  checkEmpty(); pump(); updFollow();
+}
+
+function checkEmpty(){
+  const n=Object.keys(slides).length;
+  $("empty").style.display=n?"none":"flex";
+  if(!n) $("empty").innerHTML=TAB==="friend"
+    ? (friendsReady&&friendGot?'No videos from your friends yet.<br>Add friends and their videos will show here.':"Loading...")
+    : (gotSnap?'No videos yet.<br>Tap <b>+</b> to post the first one!':"Loading...");
+}
+
+$("feed").onclick=e=>{
+  const s=e.target.closest(".slide"); if(!s) return;
+  const id=s.dataset.id, v=s._v||{}, pref=fdb.collection("post").doc(id);
+  /* tap the NUMBER next to the heart = who liked this video */
+  if(e.target.closest(".lc")){ Likers.open("post",id,v.likeCount||0); return; }
+  if(e.target.closest("[data-like]")){
+    const lref=fdb.collection("userLikes").doc(me.uid);
+    if(liked[id]){ lref.set({[id]:FV.delete()},{merge:true}); pref.update({likeCount:FV.increment(-1)}); Likers.record("post",id,false); }
+    else { lref.set({[id]:true},{merge:true}); pref.update({likeCount:FV.increment(1)}); Likers.record("post",id,true); notify(v.uid,"like",id,"","like_"+id+"_"+me.uid); }
+    return;
+  }
+  if(e.target.closest("[data-save]")){
+    const sref=fdb.collection("userSaves").doc(me.uid);
+    if(saved[id]){ sref.set({[id]:FV.delete()},{merge:true}); pref.update({saveCount:FV.increment(-1)}); }
+    else { sref.set({[id]:true},{merge:true}); pref.update({saveCount:FV.increment(1)}); toast("Saved"); notify(v.uid,"save",id,"","save_"+id+"_"+me.uid); }
+    return;
+  }
+  if(e.target.closest("[data-cm]")){ location.href="comments.html?v="+encodeURIComponent(id); return; }
+  if(e.target.closest("[data-sh]")){
+    const link=location.origin+location.pathname+"?v="+encodeURIComponent(id);
+    const data={title:"Video by "+(v.name||"User"),url:link};
+    const done=()=>notify(v.uid,"share",id);
+    if(navigator.share) navigator.share(data).then(done).catch(()=>{});
+    else if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=>{ toast("Link copied"); done(); });
+    return;
+  }
+  if(e.target.closest("[data-del]")){
+    if(!confirm("Delete this video?")) return;
+    (async()=>{
+      try{
+        const cs=await pref.collection("chunks").get();
+        for(const c of cs.docs) await c.ref.delete();
+        await pref.delete();
+        IDB.del(id);
+      }catch(err){ toast("Delete hoyni: "+err.message); }
+    })();
+    return;
+  }
+  const fb=e.target.closest("[data-follow]");
+  if(fb){
+    const tu=v.uid; if(!tu||tu===me.uid||following[tu]) return;
+    following[tu]=true; fb.classList.add("done"); fb.innerHTML=TICK; setTimeout(updFollow,900);
+    fdb.collection("follows").doc(me.uid).collection("following").doc(tu)
+      .set({t:FV.serverTimestamp(),name:v.name||"",photo:v.photo||""})
+      .then(()=>{
+        notify(tu,"follow",id,"","follow_"+me.uid);
+        fdb.collection("follows").doc(tu).collection("followers").doc(me.uid)
+          .set({t:FV.serverTimestamp(),name:meData.name||"",photo:meData.photo||""}).catch(()=>{});
+      })
+      .catch(err=>{ delete following[tu]; updFollow(); toast("Follow hoyni: "+err.message); });
+    return;
+  }
+  const pr=e.target.closest("[data-prof]");
+  if(pr){ location.href="view-profile.html?uid="+encodeURIComponent(pr.dataset.prof); return; }
+  if(e.target.closest(".side,.cap,.adslot,.audbtn")) return;
+  if(s.classList.contains("failed")){ s._failed=false; s.classList.remove("failed"); status(s,"Loading…"); pump(); return; }
+  const vid=s.querySelector("video");
+  if(!s._loaded) return;
+  if(vid.paused){ playVid(vid); s.classList.remove("paused"); }
+  else { vid.pause(); s.classList.add("paused"); }
+};
+
+if($("sound")) $("sound").onclick=()=>{
+  if(autoMuted){ unlockSound(); return; }      // browser had muted it: first tap turns sound on
+  soundOn=!soundOn; updSoundBtn();
+  document.querySelectorAll(".slide video").forEach(v=>v.muted=!soundOn);
+};
+
+/* network came back: retry everything that failed */
+window.addEventListener("online",()=>{ Object.values(slides).forEach(s=>{ if(s._failed){ s._failed=false; s.classList.remove("failed"); } }); pump(); });
+
+/* ---------- comments (Firestore: post/{id}/comments) ---------- */
+let cmId=null, cmUnsub=null;
+function openComments(id){
+  cmId=id; $("cmList").innerHTML=""; $("cmSheet").classList.add("open");
+  cmUnsub=fdb.collection("post").doc(id).collection("comments").orderBy("t","asc").limitToLast(50).onSnapshot(snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(ch.type!=="added") return;
+      const c=ch.doc.data(), p=document.createElement("div");
+      p.className="cmi"; p.innerHTML="<b>"+esc(c.name||"User")+"</b> "+esc(c.text);
+      $("cmList").appendChild(p); $("cmList").scrollTop=1e9;
+    });
+  });
+}
+function closeComments(){ if(cmUnsub) cmUnsub(); cmUnsub=null; cmId=null; $("cmSheet").classList.remove("open"); }
+$("cmClose").onclick=closeComments;
+$("cmSheet").onclick=e=>{ if(e.target.id==="cmSheet") closeComments(); };
+$("cmSend").onclick=()=>{
+  const t=$("cmInput").value.trim().slice(0,300); if(!t||!cmId) return;
+  const pref=fdb.collection("post").doc(cmId);
+  pref.collection("comments").add({uid:me.uid,name:meData.name||"User",text:t,t:FV.serverTimestamp()});
+  pref.update({commentCount:FV.increment(1)});
+  $("cmInput").value="";
+};
+
+/* ---------- post video (Firestore: post/{id} + post/{id}/chunks) ---------- */
+function closePost(){ $("postSheet").classList.remove("open"); }
+function openPostSheet(){
+  $("pAd").value=meData.adCode||""; $("pProg").textContent="";
+  $("postSheet").classList.add("open");
+}
+window.onFooterPlus=openPostSheet;   // the + button in footer.js opens this sheet on this page
+$("postClose").onclick=closePost;
+$("postSheet").onclick=e=>{ if(e.target.id==="postSheet") closePost(); };
+
+$("pBtn").onclick=async()=>{
+  const file=$("pFile").files[0], link=$("pUrl").value.trim(), raw=$("pAd").value.trim();
+  if(!file && !/^https:\/\//i.test(link)) return toast("Video file ba https link din");
+  const ad=parseAd(raw);
+  if(raw && !ad) return toast("Ad code thik na");
+  if(ad && ad.h>100) return toast("Chikon banner code din (320x50 ba 468x60)");
+  if(file && file.size>MAXMB*1024*1024) return toast("Video "+MAXMB+"MB er kom hote hobe");
+  $("pBtn").disabled=true;
+  try{
+    const rec={uid:me.uid,name:meData.name||"User",photo:meData.photo||"",
+      caption:$("pCap").value.trim().slice(0,200),createdAt:FV.serverTimestamp(),likeCount:0,commentCount:0};
+    if(ad){ rec.adKey=ad.key; rec.adSrc=ad.src; rec.adW=ad.w; rec.adH=ad.h; }
+    if(file){
+      $("pProg").textContent="Preparing...";
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("File read failed"));r.readAsDataURL(file)});
+      const ref=fdb.collection("post").doc(), n=Math.ceil(b64.length/CH);
+      for(let i=0;i<n;i++){
+        await ref.collection("chunks").doc(String(i).padStart(4,"0")).set({i:i,d:b64.slice(i*CH,(i+1)*CH)});
+        $("pProg").textContent="Uploading "+Math.round((i+1)/n*100)+"%";
+      }
+      rec.chunks=n; rec.mime=file.type||"video/mp4";
+      await ref.set(rec);
+    } else {
+      rec.url=link;
+      await fdb.collection("post").add(rec);
+    }
+    if($("pSave").checked) myRef.update({adCode:raw.slice(0,1500)});
+    $("pFile").value=""; $("pUrl").value=""; $("pCap").value="";
+    closePost(); toast("Posted");
+  }catch(err){
+    $("pProg").textContent="Error: "+(err&&err.message?err.message:err);
+  }
+  $("pBtn").disabled=false;
+};
+
+/* ---------- random order: every refresh shows the videos in a different order ----------
+   Each video gets a random key the first time it is seen on this page, so live updates
+   do not reshuffle what you are watching. Videos posted while you watch go to the front. */
+const rk={}; let rkFirst=true, rkMin=0;
+function rkey(id){
+  if(rk[id]===undefined) rk[id]=rkFirst?Math.random():(--rkMin);
+  return rk[id];
+}
+function shuffled(list){ return list.slice().sort((a,b)=>rkey(a.id)-rkey(b.id)); }
+
+/* ---------- FRIEND / RANK tabs ---------- */
+/* RANK   = every video (the normal feed)
+   FRIEND = only videos posted by my friends  (friends/{me}/list)            */
+let TAB=(new URLSearchParams(location.search).get("tab")==="friend")?"friend":"rank";
+let rankList=[], friendIds=[], friendsReady=false, friendGot=false, friendUnsubs=[], friendMap={};
+function paintTabs(){
+  $("btnFriend").classList.toggle("active",TAB==="friend");
+  $("btnRank").classList.toggle("active",TAB==="rank");
+}
+function stopFriendFeed(){ friendUnsubs.forEach(u=>u()); friendUnsubs=[]; friendMap={}; }
+const fk={};
+function showFriendList(){
+  const list=Object.keys(friendMap).map(id=>({id:id,v:friendMap[id]}));
+  list.forEach(x=>{ if(fk[x.id]===undefined) fk[x.id]=Math.random(); });
+  list.sort((a,b)=>fk[a.id]-fk[b.id]);
+  syncFeed(list.slice(0,40));
+}
+function startFriendFeed(){
+  stopFriendFeed(); friendGot=false;
+  if(!friendsReady) return;
+  if(!friendIds.length){ friendGot=true; syncFeed([]); return; }
+  const chunks=[]; for(let i=0;i<friendIds.length;i+=10) chunks.push(friendIds.slice(i,i+10));   // Firestore "in" = max 10
+  const parts={}; let answered=0;
+  chunks.forEach((c,ci)=>{
+    friendUnsubs.push(fdb.collection("post").where("uid","in",c).limit(30).onSnapshot(snap=>{
+      parts[ci]={}; snap.forEach(d=>{ parts[ci][d.id]=d.data(); });
+      friendMap={}; Object.values(parts).forEach(o=>Object.assign(friendMap,o));
+      if(++answered>=chunks.length||friendGot){ friendGot=true; if(TAB==="friend") showFriendList(); }
+    },err=>{ friendGot=true; if(TAB==="friend"){ syncFeed([]); $("empty").style.display="flex"; $("empty").textContent="Cannot load friends' videos: "+err.message; } }));
+  });
+}
+function setTab(t){
+  if(t===TAB) return;
+  TAB=t; paintTabs();
+  history.replaceState(null,"",t==="friend"?"videos.html?tab=friend":"videos.html");
+  $("feed").scrollTop=0;
+  if(t==="friend"){ if(friendsReady&&friendGot) showFriendList(); else syncFeed([]); startFriendFeed(); }
+  else{ stopFriendFeed(); syncFeed(rankList); }
+}
+$("btnFriend").onclick=e=>{ e.preventDefault(); setTab("friend"); };
+$("btnRank").onclick=e=>{ e.preventDefault(); setTab("rank"); };
+paintTabs();
+
+/* ---------- auth + data ---------- */
+auth.onAuthStateChanged(user=>{
+  if(!user){ location.href=LOGIN_PAGE; return; }
+  me=user; myRef=db.ref("users/"+user.uid);
+
+  db.ref("incoming/"+user.uid).on("child_added",s=>{
+    const v=s.val()||{};
+    if(confirm((v.name||"Someone")+" is video calling you. Answer?")) location.href="call.html?call="+s.key;
+    else { db.ref("calls/"+s.key+"/state").set("ended"); s.ref.remove(); }
+  });
+
+  myRef.on("value",s=>{ meData=s.val()||{}; });
+
+  fdb.collection("friends").doc(user.uid).collection("list").onSnapshot(s=>{
+    friendIds=s.docs.map(d=>d.id); friendsReady=true;
+    if(TAB==="friend") startFriendFeed();
+  },e=>{ friendsReady=true; friendIds=[]; console.warn("friends:",e.message); if(TAB==="friend") startFriendFeed(); });
+
+  fdb.collection("follows").doc(user.uid).collection("following").onSnapshot(s=>{
+    following={}; s.forEach(x=>following[x.id]=true); updFollow();
+  },e=>console.warn("follows:",e.message));
+
+  fdb.collection("userLikes").doc(user.uid).onSnapshot(s=>{
+    liked=s.data()||{};
+    document.querySelectorAll(".slide").forEach(d=>d.querySelector("[data-like]").classList.toggle("liked",!!liked[d.dataset.id]));
+  });
+
+  fdb.collection("userSaves").doc(user.uid).onSnapshot(s=>{
+    saved=s.data()||{};
+    document.querySelectorAll(".slide").forEach(d=>d.querySelector("[data-save]").classList.toggle("saved",!!saved[d.dataset.id]));
+  },e=>console.warn("userSaves:",e.message));
+
+  // show the last feed immediately (works with no internet), the live list replaces it when it arrives
+  IDB.getMeta().then(list=>{
+    if(gotSnap || WANT || TAB!=="rank" || !Array.isArray(list) || !list.length) return;
+    syncFeed(shuffled(list.map(x=>({id:x.id,v:x.v}))));
+  });
+  setTimeout(()=>{ if(!gotSnap && !Object.keys(slides).length) $("empty").textContent="Slow network… still trying"; },8000);
+
+  let pinned=null;
+  const pinP=WANT?fdb.collection("post").doc(WANT).get().then(d=>{ if(d.exists) pinned={id:d.id,v:d.data()}; }).catch(()=>{}):Promise.resolve();
+  fdb.collection("post").orderBy("createdAt","desc").limit(50).onSnapshot(snap=>{
+    gotSnap=true;
+    pinP.then(()=>{
+      let list=shuffled(snap.docs.map(d=>({id:d.id,v:d.data()})));
+      rkFirst=false;
+      if(pinned){ list=list.filter(x=>x.id!==pinned.id); list.unshift(pinned); }
+      rankList=list;
+      if(TAB==="rank") syncFeed(list);
+      IDB.putMeta(list.map(x=>({id:x.id,v:slim(x.v)})));
+    });
+  },err=>{
+    if(Object.keys(slides).length){ toast("Offline: showing saved videos"); return; }
+    $("empty").style.display="flex"; $("empty").textContent="Cannot load videos: "+err.message;
+  });
+});
+</script>
+
+ <script src="footer.js"></script> 
+</body>
+</html>

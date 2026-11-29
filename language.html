@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Region & Language</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Region & Language</h1></div>
+  <div class="content">
+    <div class="section-title">Language</div>
+    <div class="group" id="langList"></div>
+
+    <div class="section-title">Region</div>
+    <div class="group">
+      <div class="item">
+        <div class="icon-box blue"><i class="fa-solid fa-earth-asia"></i></div>
+        <div class="item-text"><b>Country</b></div>
+        <select data-key="region">
+          <option>Bangladesh</option><option>India</option><option>Pakistan</option>
+          <option>Nepal</option><option>United States</option><option>United Kingdom</option>
+          <option>UAE</option><option>Saudi Arabia</option><option>Malaysia</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+const langs = [['English (US)','🇺🇸'],['English (UK)','🇬🇧'],['বাংলা','🇧🇩'],['हिन्दी','🇮🇳'],['اردو','🇵🇰'],['العربية','🇸🇦'],['Español','🇪🇸']];
+let current = localStorage.getItem('lang') || 'English (US)';
+const list = document.getElementById('langList');
+
+function draw() {
+  list.innerHTML = '';
+  langs.forEach(([name, flag]) => {
+    const d = document.createElement('div');
+    d.className = 'item' + (name === current ? ' active' : '');
+    d.innerHTML = `<div style="font-size:24px;margin-right:14px">${flag}</div><div class="item-text"><b>${name}</b></div><i class="fa-solid fa-check check"></i>`;
+    d.onclick = () => {
+      current = name;
+      localStorage.setItem('lang', name);
+      draw();
+      requireUser(u => db.ref('users/' + u.uid + '/settings/language').set(name).then(() => showToast('Language: ' + name)));
+    };
+    list.appendChild(d);
+  });
+}
+draw();
+bindSettings({ region: 'Bangladesh' });
+</script>
+</body>
+</html>

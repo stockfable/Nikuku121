@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Edit Profile - Nikuku</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #000000;
+            --bg-card: #1c1c1e;
+            --text-main: #ffffff;
+            --text-gray: #9ca3af;
+            --border: #333333;
+            --purple: #8b5cf6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 480px; position: relative; padding-bottom: 100px; }
+
+        /* Header */
+        .header { display: flex; align-items: center; padding: calc(15px + env(safe-area-inset-top, 0px)) 20px 15px; background: var(--bg-body); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+        .header-btn { background: none; border: none; color: var(--text-main); font-size: 20px; cursor: pointer; width: 40px; }
+        .header h1 { flex: 1; text-align: center; font-size: 18px; font-weight: 600; margin-right: 40px; }
+
+        .content { padding: 20px; }
+
+        /* Profile Pic Section */
+        .pic-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+        .pic-container { position: relative; width: 100px; height: 100px; border-radius: 50%; background: #333; margin-bottom: 10px; }
+        .pic-container img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .edit-pic-btn { position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--purple); color: white; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-body); cursor: pointer; }
+        input[type="file"] { display: none; }
+
+        /* Form Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 13px; color: var(--text-gray); margin-bottom: 6px; margin-left: 5px; font-weight: 500;}
+        .input-field { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card); color: white; font-size: 15px; outline: none; transition: 0.2s; }
+        .input-field:focus { border-color: var(--purple); }
+        select.input-field { appearance: none; -webkit-appearance: none; }
+
+        .row { display: flex; gap: 15px; }
+        .row .input-group { flex: 1; }
+
+        /* Save Button */
+        .save-btn { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; padding: 15px 20px calc(15px + env(safe-area-inset-bottom, 0px)); background: var(--bg-body); border-top: 1px solid var(--border); z-index: 10;}
+        .btn-submit { width: 100%; padding: 16px; border-radius: 12px; background: linear-gradient(90deg, #8A2BE2, #FF69B4); color: white; border: none; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-submit:disabled { opacity: 0.5; }
+
+        .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 10px 20px; border-radius: 25px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
+        .toast.show { opacity: 1; }
+        .toast.error { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <button class="header-btn" onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button>
+        <h1>Edit Profile</h1>
+    </div>
+
+    <div class="content">
+        <!-- Profile Picture Upload -->
+        <div class="pic-section">
+            <div class="pic-container">
+                <img id="profilePicPreview" src="https://i.pravatar.cc/150?img=12" alt="Profile">
+                <div class="edit-pic-btn" onclick="document.getElementById('picInput').click()">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <input type="file" id="picInput" accept="image/*">
+            </div>
+            <span style="font-size: 13px; color: var(--text-gray);">Tap to change photo</span>
+        </div>
+
+        <!-- Form Fields -->
+        <form id="profileForm">
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="editName" class="input-field" placeholder="Your Name">
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" id="editAge" class="input-field" placeholder="18+">
+                </div>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select id="editGender" class="input-field">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>City / Location</label>
+                <input type="text" id="editCity" class="input-field" placeholder="e.g. Dhaka">
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Height</label>
+                    <input type="text" id="editHeight" class="input-field" placeholder="e.g. 170cm">
+                </div>
+                <div class="input-group">
+                    <label>Weight</label>
+                    <input type="text" id="editWeight" class="input-field" placeholder="e.g. 60kg">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Birthday</label>
+                    <input type="text" id="editBirthday" class="input-field" placeholder="e.g. Nov 30">
+                </div>
+                <div class="input-group">
+                    <label>Zodiac</label>
+                    <input type="text" id="editZodiac" class="input-field" placeholder="e.g. Sagittarius">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Job / Profession</label>
+                <input type="text" id="editJob" class="input-field" placeholder="e.g. Student / DJ">
+            </div>
+
+            <div class="input-group">
+                <label>Interests (Comma separated)</label>
+                <input type="text" id="editInterests" class="input-field" placeholder="e.g. Gym, Movies, Anime, Food">
+            </div>
+        </form>
+    </div>
+
+    <!-- Save Button -->
+    <div class="save-btn">
+        <button class="btn-submit" id="saveBtn" onclick="saveProfile()">Save Changes</button>
+    </div>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = { apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs", authDomain: "dating-3182f.firebaseapp.com", databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com", projectId: "dating-3182f", storageBucket: "dating-3182f.firebasestorage.app", messagingSenderId: "442014957178", appId: "1:442014957178:web:3eefba4ac486583c63c5c3" };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    let currentUser = null;
+    let base64Image = null; // Notun chobi save korar jonno
+
+    auth.onAuthStateChanged(user => {
+        if (!user) { window.location.href = "login.html"; return; }
+        currentUser = user;
+        loadExistingData();
+    });
+
+    // 1. Database theke purono data load kora
+    function loadExistingData() {
+        db.ref('users/' + currentUser.uid).once('value').then(snapshot => {
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+                
+                document.getElementById('editName').value = data.name || "";
+                document.getElementById('editAge').value = data.age || "";
+                document.getElementById('editGender').value = data.gender || "male";
+                document.getElementById('editCity').value = data.city || "";
+                document.getElementById('editHeight').value = data.height || "";
+                document.getElementById('editWeight').value = data.weight || "";
+                document.getElementById('editBirthday').value = data.birthday || "";
+                document.getElementById('editZodiac').value = data.zodiac || "";
+                document.getElementById('editJob').value = data.job || "";
+                document.getElementById('editInterests').value = data.interests || "";
+                
+                if(data.photo || data.profilePic) {
+                    document.getElementById('profilePicPreview').src = data.photo || data.profilePic;
+                }
+            }
+        });
+    }
+
+    // 2. Image Compress ar Preview (Base64)
+    document.getElementById('picInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const maxW = 400; // Choto size e save hobe
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    base64Image = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('profilePicPreview').src = base64Image;
+                }
+                img.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 3. Data Save kora
+    function saveProfile() {
+        const btn = document.getElementById('saveBtn');
+        btn.innerText = "Saving...";
+        btn.disabled = true;
+
+        // Form theke data neowa
+        const updatedData = {
+            name: document.getElementById('editName').value.trim(),
+            age: Number(document.getElementById('editAge').value) || "",
+            gender: document.getElementById('editGender').value,
+            city: document.getElementById('editCity').value.trim(),
+            height: document.getElementById('editHeight').value.trim(),
+            weight: document.getElementById('editWeight').value.trim(),
+            birthday: document.getElementById('editBirthday').value.trim(),
+            zodiac: document.getElementById('editZodiac').value.trim(),
+            job: document.getElementById('editJob').value.trim(),
+            interests: document.getElementById('editInterests').value.trim()
+        };
+
+        // Jodi notun chobi select kora hoy
+        if (base64Image) {
+            updatedData.photo = base64Image;
+        }
+
+        // Database Update
+        db.ref('users/' + currentUser.uid).update(updatedData)
+            .then(() => {
+                showToast("Profile Updated Successfully!");
+                setTimeout(() => { history.back(); }, 1500); // Save hoye gele age er page e jabe
+            })
+            .catch((error) => {
+                showToast("Error: " + error.message, true);
+                btn.innerText = "Save Changes";
+                btn.disabled = false;
+            });
+    }
+
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg;
+        toast.className = 'toast show' + (isError ? ' error' : '');
+        setTimeout(() => { toast.className = 'toast'; }, 2500);
+    }
+</script>
+</body>
+</html>

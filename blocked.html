@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Blocked Users</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Blocked Users</h1></div>
+  <div class="content">
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input class="input" id="uid" placeholder="User ID ba name likho">
+      <button class="btn small" style="white-space:nowrap" onclick="addBlock()">Block</button>
+    </div>
+    <div class="group" id="list"></div>
+    <div class="empty" id="empty" style="display:none"><i class="fa-solid fa-user-check"></i>Kono blocked user nei</div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+let ref;
+const list = document.getElementById('list'), empty = document.getElementById('empty');
+
+requireUser(u => {
+  ref = db.ref('users/' + u.uid + '/blocked');
+  ref.on('value', snap => {
+    const data = snap.val() || {};
+    list.innerHTML = '';
+    const keys = Object.keys(data);
+    empty.style.display = keys.length ? 'none' : 'block';
+    list.style.display = keys.length ? 'block' : 'none';
+    keys.forEach(k => {
+      const d = document.createElement('div');
+      d.className = 'item';
+      d.style.cursor = 'default';
+      d.innerHTML = `<div class="icon-box red"><i class="fa-solid fa-user-slash"></i></div>
+        <div class="item-text"><b></b><small>Blocked</small></div>
+        <button class="btn dark small" style="color:var(--blue)">Unblock</button>`;
+      d.querySelector('b').textContent = data[k].name;
+      d.querySelector('button').onclick = () => ref.child(k).remove().then(() => showToast('Unblocked'));
+      list.appendChild(d);
+    });
+  });
+});
+
+function addBlock() {
+  const inp = document.getElementById('uid'), v = inp.value.trim();
+  if (!v) return showToast('Kichu likho age');
+  ref.push({ name: v, time: Date.now() }).then(() => { inp.value = ''; showToast('User blocked'); });
+}
+</script>
+</body>
+</html>

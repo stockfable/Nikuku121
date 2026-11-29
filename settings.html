@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #000000;
+            --bg-card: #1c1c1e;
+            --bg-card-hover: #2c2c2e;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --border-color: #38383a;
+            --red: #ff453a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 480px; position: relative; padding-bottom: 30px; }
+        .header { display: flex; align-items: center; padding: calc(15px + env(safe-area-inset-top, 0px)) 20px 15px 20px; background: var(--bg-body); position: sticky; top: 0; z-index: 10; }
+        .header-btn { background: none; border: none; color: var(--text-main); font-size: 20px; cursor: pointer; width: 40px; }
+        .header h1 { flex: 1; text-align: center; font-size: 18px; font-weight: 600; margin-right: 40px; }
+        .content { padding: 0 16px; }
+        .setting-group { background-color: var(--bg-card); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .setting-item { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background-color 0.2s; }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-item:active { background-color: var(--bg-card-hover); }
+        .icon-box { width: 24px; text-align: center; font-size: 18px; color: var(--text-muted); margin-right: 15px; }
+        .setting-text { flex: 1; font-size: 16px; font-weight: 400; }
+        .setting-value { font-size: 14px; color: var(--text-muted); margin-right: 10px; }
+        .setting-value.alert { color: var(--red); }
+        .arrow-icon { color: #5c5c5f; font-size: 14px; }
+        .logout-btn { width: 100%; padding: 16px; background-color: var(--bg-card); border: none; border-radius: 12px; color: var(--red); font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px; transition: background-color 0.2s; }
+        .logout-btn:active { background-color: var(--bg-card-hover); }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 25px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; border: 1px solid #555; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <button class="header-btn" onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button>
+        <h1>Settings</h1>
+    </div>
+
+    <div class="content">
+        <div class="setting-group">
+            <!-- Option 1 -->
+            <div class="setting-item" onclick="goToPage('account.html')">
+                <div class="icon-box"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="setting-text">Account Security</div>
+                <div class="setting-value alert">High Risk</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <!-- Option 2 -->
+            <div class="setting-item" onclick="goToPage('language.html')">
+                <div class="icon-box"><i class="fa-solid fa-globe"></i></div>
+                <div class="setting-text">Region & Language</div>
+                <div class="setting-value">English (US)</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <!-- Option 3 -->
+            <div class="setting-item" onclick="goToPage('privacy.html')">
+                <div class="icon-box"><i class="fa-solid fa-lock"></i></div>
+                <div class="setting-text">Privacy Controls</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <!-- Option 4 -->
+            <div class="setting-item" onclick="goToPage('notifications.html')">
+                <div class="icon-box"><i class="fa-solid fa-comment-dots"></i></div>
+                <div class="setting-text">Message Notifications</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-item" onclick="goToPage('filters.html')">
+                <div class="icon-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="setting-text">Video Call Filters</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-item" onclick="goToPage('blocked.html')">
+                <div class="icon-box"><i class="fa-solid fa-user-slash"></i></div>
+                <div class="setting-text">Blocked Users</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-item" onclick="goToPage('help.html')">
+                <div class="icon-box"><i class="fa-solid fa-headset"></i></div>
+                <div class="setting-text">Help Center</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <div class="setting-item" onclick="checkUpdate()">
+                <div class="icon-box"><i class="fa-solid fa-download"></i></div>
+                <div class="setting-text">Check for Updates</div>
+                <div class="setting-value">v2.1.0</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <!-- Action Option -->
+            <div class="setting-item" onclick="clearCache(this)">
+                <div class="icon-box"><i class="fa-solid fa-broom"></i></div>
+                <div class="setting-text">Clear Media Cache</div>
+                <div class="setting-value" id="cacheSize">112 MB</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <div class="setting-item" onclick="clearHistory(this)">
+                <div class="icon-box"><i class="fa-solid fa-database"></i></div>
+                <div class="setting-text">Clear Search History</div>
+                <div class="setting-value" id="historySize">15 MB</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+            <div class="setting-item" onclick="goToPage('about.html')">
+                <div class="icon-box"><i class="fa-solid fa-circle-info"></i></div>
+                <div class="setting-text">About Us</div>
+                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            </div>
+        </div>
+
+        <button class="logout-btn" id="logoutBtn">Log Out</button>
+    </div>
+</div>
+
+<div class="toast" id="toast">Message</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+      authDomain: "dating-3182f.firebaseapp.com",
+      databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com",
+      projectId: "dating-3182f",
+      storageBucket: "dating-3182f.firebasestorage.app",
+      messagingSenderId: "442014957178",
+      appId: "1:442014957178:web:3eefba4ac486583c63c5c3"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // 1. Page e niye jaoar function
+    function goToPage(pageName) {
+        // Apnar folder e oi page gulo na thakle error dibe. 
+        // Tohbu o ekhane path change kore dile oi page e niye jabe.
+        window.location.href = pageName; 
+    }
+
+    // 2. Check Update Action
+    function checkUpdate() {
+        showToast("You are on the latest version (v2.1.0)");
+    }
+
+    // 3. Clear Cache Action
+    function clearCache(element) {
+        localStorage.clear();
+        sessionStorage.clear();
+        element.querySelector('.setting-value').innerText = "0 MB";
+        showToast("Media cache cleared!");
+    }
+
+    // 4. Clear History Action
+    function clearHistory(element) {
+        element.querySelector('.setting-value').innerText = "0 MB";
+        showToast("Search history cleared!");
+    }
+
+    // 5. Logout Function (Firebase theke logout)
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        if(confirm("Are you sure you want to log out?")) {
+            auth.signOut().then(() => {
+                window.location.href = "login.html";
+            }).catch((error) => {
+                showToast("Error logging out: " + error.message);
+            });
+        }
+    });
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.innerText = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+</script>
+</body>
+</html>

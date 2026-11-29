@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Profile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+:root{
+  /* Premium Dark & Gold Theme */
+  --bg:#0a0a0c; 
+  --card:#16161a; 
+  --card2:#1f1f24; 
+  --ac:#e5b83b; /* Premium Gold */
+  --ac2:#f7d77a; 
+  --mut:#8e8e93; 
+  --text:#fff;
+  --border:rgba(229,184,59,0.15); /* Subtle gold border */
+  --radius:16px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:90px;}
+.wrap{max-width:480px;margin:0 auto}
+
+/* Cover & Avatar */
+.cover{height:150px;background:#1c1c22 center/cover;position:relative;border-bottom: 1px solid var(--border);}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,var(--bg))}
+.cbtn{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));height:34px;min-width:34px;padding:0 10px;border-radius:20px;border:1px solid var(--border);background:rgba(0,0,0,.5);backdrop-filter:blur(8px);color:var(--ac);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtn.r{right:12px}.cbtn.cv{top:auto;bottom:12px;right:12px;font-size:12px;font-weight:600}
+.head{display:flex;align-items:flex-end;gap:12px;padding:0 16px;margin-top:-40px;position:relative;z-index:3}
+.avatar{width:80px;height:80px;flex:none;position:relative;cursor:pointer;overflow:visible}
+#frameSlot{position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#frameSlot img{-webkit-user-drag:none}
+.fb-av{width:80px;height:80px;border-radius:50%;object-fit:cover;display:block;border: 2px solid var(--ac);}
+.head{gap:22px;margin-bottom:8px}
+.plus{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);background:var(--ac);color:#000;font-size:16px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}
+
+.who{min-width:0;padding-bottom:4px;display:flex;flex-direction:column;}
+.name{font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+.uid{font-size:12px;color:var(--mut);margin-top:2px;cursor:pointer}
+
+/* VIP Level Badge - Profile er niche (Namer niche) */
+.vipb{
+  display:inline-block;
+  align-self:flex-start;
+  margin-top:6px;
+  padding:3px 10px;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--ac),#b8860b);
+  color:#000;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+  box-shadow:0 2px 8px rgba(229,184,59,0.3);
+  letter-spacing:0.5px;
+}
+
+/* Stats */
+.stats{display:flex;justify-content:space-around;padding:16px 12px;margin:16px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow: 0 4px 15px rgba(0,0,0,0.2)}
+.stats a,.stats div{text-align:center;flex:1}
+.stats b{display:block;font-size:16px;font-weight:700;color:var(--text)}
+.stats span{font-size:11px;color:var(--mut);margin-top:2px;display:block;font-weight:500}
+
+/* Bio & Info */
+.bio{margin:12px 16px 0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-size:14px;line-height:1.5;cursor:pointer;word-break:break-word;color:#ddd;transition:0.2s;display:flex;justify-content:space-between;align-items:center;}
+.bio:active{background:var(--card2)}
+.bio.empty{color:var(--mut);font-style:italic}
+.bio .edit-icon{color:var(--ac);font-size:16px;}
+
+.info-box{margin:12px 16px 0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-size:13px;line-height:1.8;color:#ddd;}
+.info-box div{display:flex; align-items:center; gap:8px; margin-bottom:6px;}
+.info-box div:last-child{margin-bottom:0;}
+.info-box span{font-size:15px;color:var(--ac);}
+.edit-info-btn{display:block; text-align:center; margin-top:14px; padding:10px; background:var(--card2); border-radius:8px; font-size:13px; font-weight:600; color:var(--ac); cursor:pointer;border:1px solid var(--border)}
+
+/* Tabs */
+.tabs{display:flex;margin:20px 16px 0;border-bottom:1px solid var(--border);position:relative}
+.tabs button{flex:1;padding:12px 0;background:none;border:0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer;transition:0.2s}
+.tabs button.on{color:var(--ac);border-bottom:2px solid var(--ac)}
+
+/* Old Grid for Videos */
+.grid-v{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px 3px 0}
+.t{position:relative;aspect-ratio:3/4;background:var(--card);overflow:hidden;cursor:pointer;border-radius:4px}
+.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t.ph{background:linear-gradient(160deg,#2c2950,#1a1838)}
+.t .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-shadow:0 2px 8px #000a;opacity:0.9}
+.t .meta{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;text-shadow:0 1px 4px #000}
+.t.tx{display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:11px;line-height:1.3;word-break:break-word}
+
+/* Feed View for Photos */
+.grid-feed{display:block;padding:2px 0 0; background: var(--bg);}
+.empty-g{text-align:center;color:var(--mut);padding:40px 20px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;grid-column:1/-1;}
+
+/* FACEBOOK STYLE POST CARD */
+.fb-card {background: var(--bg);padding-bottom: 8px;border-bottom: 8px solid var(--card); margin-bottom: 8px;}
+.fb-card-head {display: flex;align-items: center;padding: 12px 16px;}
+.fb-card-head img {width: 42px; height: 42px;border-radius: 50%; object-fit: cover;margin-right: 10px;border:1px solid var(--border)}
+.fb-card-head .info {display: flex; flex-direction: column;}
+.fb-card-head .info b {font-size: 15px; font-weight: 700; color: var(--text);}
+.fb-card-head .info span {font-size: 12px; color: var(--mut); margin-top: 2px;}
+.fb-card-head .dots {margin-left: auto; font-size: 22px; color: var(--mut);cursor: pointer; padding: 5px; text-decoration: none;}
+.fb-card-text {padding: 0 16px 12px 16px;font-size: 15px; line-height: 1.4; color: var(--text);white-space: pre-wrap;}
+.fb-card-media {width: 100%;max-height: 500px;object-fit: contain;background: #000;display: block;}
+.fb-card-stats {display: flex; justify-content: space-between;padding: 10px 16px;font-size: 13px; color: var(--mut);}
+.fb-card-actions {display: flex; justify-content: space-around;border-top: 1px solid var(--border);margin: 0 16px;padding-top: 6px;}
+.fb-act-btn {flex: 1; text-align: center;background: none; border: none;padding: 8px; font-size: 14px; font-weight: 600;color: var(--mut); cursor: pointer;display: flex; justify-content: center; align-items: center; gap: 6px;}
+.fb-act-btn:active { background: rgba(255,255,255,0.05); }
+.fb-act-btn.liked {color: var(--ac);}
+
+/* Friends List */
+.friend-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.friend-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.friend-item .f-name { font-weight: 600; font-size: 15px; }
+
+/* Edit Post Popup Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);z-index:200000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:var(--card);width:100%;max-width:400px;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.5);border:1px solid var(--border);}
+.modal-box h3{margin-bottom:15px;font-size:18px;color:var(--ac);}
+.modal-box textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);font-size:15px;resize:none;outline:none;margin-bottom:15px;}
+.modal-actions{display:flex;gap:10px;}
+.modal-actions button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:0.2s;}
+.btn-cancel{background:var(--card2);color:var(--text);}
+.btn-delete{background:#ff4b5c;color:#fff;}
+.btn-save{background:var(--ac);color:#000;font-weight:800;}
+
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(22,22,26,0.95);backdrop-filter:blur(10px);border:1px solid var(--ac);padding:12px 24px;border-radius:20px;font-size:13px;font-weight:600;display:none;z-index:200000;color:var(--ac);box-shadow:0 5px 15px rgba(0,0,0,0.5);}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="profileWrap">
+  <div class="cover" id="cover">
+    <a class="cbtn r" href="settings.html">☰</a>
+    <button class="cbtn cv" id="coverBtn">📷 Cover</button>
+  </div>
+
+  <div class="head">
+    <div class="avatar" id="avatar">
+      <div id="frameSlot"></div>
+      <button class="plus" id="plusBtn">+</button>
+    </div>
+    <div class="who">
+      <div class="name" id="name">Loading...</div>
+      <div class="uid" id="uid">@user</div>
+      <!-- VIP Level Badge (Namer thik niche) -->
+      <span class="vipb" id="vipb">VIP 1</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <a href="following.html"><b id="sFollowing">0</b><span>Following</span></a>
+    <a href="followers.html"><b id="sFans">0</b><span>Fans</span></a>
+    <a href="friend.html?tab=mine"><b id="sFriends">0</b><span>Friends</span></a>
+    <div><b id="sViews">0</b><span>Views</span></div>
+  </div>
+
+  <div class="bio empty" id="bio" onclick="editBio()">
+    <span id="bioText">Add your bio</span>
+    <span class="edit-icon">✎</span>
+  </div>
+
+  <div class="info-box" id="userInfoBox" style="display:none;">
+    <div id="infoLocation" style="display:none;"><span>📍</span> Lives in <b id="valLocation" style="margin-left:4px;color:#fff;"></b></div>
+    <div id="infoSchool" style="display:none;"><span>🏫</span> Studied at <b id="valSchool" style="margin-left:4px;color:#fff;"></b></div>
+    <div id="infoCollege" style="display:none;"><span>🎓</span> Studied at <b id="valCollege" style="margin-left:4px;color:#fff;"></b></div>
+    <div id="infoUni" style="display:none;"><span>🏛️</span> Studied at <b id="valUni" style="margin-left:4px;color:#fff;"></b></div>
+    <div id="infoBirthday" style="display:none;"><span>🎂</span> Born on <b id="valBirthday" style="margin-left:4px;color:#fff;"></b></div>
+    <a href="my-information.html" class="edit-info-btn">Edit Information</a>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-tab="video">Videos</button>
+    <button data-tab="image">Photos</button>
+    <button data-tab="friends">Friends</button>
+    <button data-tab="liked">♡ Liked</button>
+  </div>
+  
+  <div id="grid" class="grid-v"><div class="empty-g">Loading...</div></div>
+  <div id="friendsContainer" style="display:none;"></div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <h3>Edit Post</h3>
+    <textarea id="editText" placeholder="What's on your mind?"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-delete" onclick="deletePost()">Delete</button>
+      <button class="btn-save" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="coverFile" accept="image/*">
+<input type="file" id="avatarFile" accept="image/*">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="frames.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html";
+const auth=firebase.auth(),db=firebase.database(),fdb=firebase.firestore();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)};
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3000)}
+
+let me=null,ref=null,U={},mine=[],liked=[],tab="video";
+let currentPostId=null, currentPostColl=null;
+
+// ==============================================
+// PREMIUM LUXURY SVG COVER PHOTO (Embedded)
+// ==============================================
+const defaultCoverSVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#121215" />
+      <stop offset="50%" stop-color="#1a1a20" />
+      <stop offset="100%" stop-color="#050505" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5b83b" stop-opacity="0.6" />
+      <stop offset="50%" stop-color="#fceabb" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#b8860b" stop-opacity="0.1" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e5b83b" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#e5b83b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)" />
+  <circle cx="200" cy="150" r="180" fill="url(#glow)" />
+  <circle cx="650" cy="100" r="250" fill="url(#glow)" />
+  <path d="M0,300 L800,300 L800,240 C600,200 500,280 300,200 C150,140 50,180 0,120 Z" fill="url(#gold)" />
+  <path d="M-50,0 L200,0 L350,150 L150,300 L-50,300 Z" fill="#ffffff" fill-opacity="0.015" />
+  <path d="M850,0 L550,0 L400,150 L600,300 L850,300 Z" fill="#ffffff" fill-opacity="0.015" />
+  <circle cx="400" cy="150" r="110" fill="none" stroke="#e5b83b" stroke-opacity="0.15" stroke-width="1.5"/>
+  <circle cx="400" cy="150" r="130" fill="none" stroke="#e5b83b" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="400" y1="0" x2="400" y2="300" stroke="#e5b83b" stroke-opacity="0.05" stroke-width="1"/>
+  <circle cx="150" cy="80" r="3" fill="#e5b83b" fill-opacity="0.6" />
+  <circle cx="680" cy="220" r="4" fill="#e5b83b" fill-opacity="0.4" />
+  <circle cx="280" cy="250" r="2" fill="#e5b83b" fill-opacity="0.8" />
+  <circle cx="550" cy="60" r="2" fill="#fceabb" fill-opacity="0.5" />
+</svg>
+`);
+
+function compress(file,maxW,q){return new Promise((res,rej)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,maxW/img.width),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};
+  img.onerror=rej;img.src=url;
+})}
+
+let countsLoaded=false, myLikes={};
+/* Following / Fans / Friends / Views = real counts from Firestore */
+function loadCounts(){
+  const size=(q,el)=>q.get().then(s=>s.size).catch(e=>{ console.warn("count "+el+":",e.message); return null; });
+  Promise.all([
+    size(fdb.collection("follows").doc(me.uid).collection("following"),"following"),
+    size(fdb.collection("follows").doc(me.uid).collection("followers"),"fans"),
+    size(fdb.collection("friends").doc(me.uid).collection("list"),"friends"),
+    size(fdb.collection("profileViews").doc(me.uid).collection("viewers"),"views")
+  ]).then(r=>{
+    countsLoaded=true;
+    if(r[0]!==null) $("sFollowing").textContent=fmt(r[0]);
+    if(r[1]!==null) $("sFans").textContent=fmt(r[1]);
+    if(r[2]!==null) $("sFriends").textContent=fmt(r[2]);
+    if(r[3]!==null) $("sViews").textContent=fmt(r[3]);
+  });
+}
+function loadMyLikes(){
+  return fdb.collection("userLikes").doc(me.uid).get().then(s=>{ myLikes=s.data()||{}; }).catch(()=>{});
+}
+
+function render(){
+  const u=me,name=U.name||u.displayName||(u.email?u.email.split("@")[0]:"User");
+  $("name").textContent=name;
+  $("uid").textContent="@user"+(U.userId||u.uid.slice(0,7));
+  const photo=U.photo||u.photoURL||"";
+  const okPhoto=/^(https?:|data:image\/)/i.test(photo);
+  const initial=name.charAt(0).toUpperCase()||"U";
+  const defAv="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5b83b"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" font-family="Arial,sans-serif" font-size="52" font-weight="700" fill="#000" text-anchor="middle" dominant-baseline="central">'+initial.replace(/[<>&]/g,"")+'</text></svg>');
+  const picSrc=okPhoto?photo:defAv, lvl=parseInt(U.level)||0;
+  
+  try{
+    if(window.AvatarFrame&&AvatarFrame.wrap){$("frameSlot").innerHTML=AvatarFrame.wrap(picSrc,lvl,80);}
+    else throw 0;
+  }catch(e){
+    $("frameSlot").innerHTML='<img class="fb-av" alt="" src="'+picSrc.replace(/"/g,"")+'">';
+  }
+  
+  if(/^(https?:|data:image\/)/i.test(U.cover||"")) {
+      $("cover").style.backgroundImage='url("'+U.cover.replace(/["\\\n]/g,"")+'")';
+  } else {
+      $("cover").style.backgroundImage = `url("${defaultCoverSVG}")`;
+  }
+  
+  $("vipb").textContent="VIP "+(U.level||1);
+  if(!countsLoaded){
+    $("sFollowing").textContent=fmt(U.following);
+    $("sFans").textContent=fmt(U.followers);
+    $("sViews").textContent=fmt(U.views||U.profileViews);
+  }
+
+  const b=$("bio");
+  $("bioText").textContent = U.bio || "Add your bio";
+  b.classList.toggle("empty",!U.bio);
+  
+  const info = U.info || {};
+  if(info.location) { $("infoLocation").style.display = "flex"; $("valLocation").textContent = info.location; }
+  if(info.school) { $("infoSchool").style.display = "flex"; $("valSchool").textContent = info.school; }
+  if(info.college) { $("infoCollege").style.display = "flex"; $("valCollege").textContent = info.college; }
+  if(info.university) { $("infoUni").style.display = "flex"; $("valUni").textContent = info.university; }
+  if(info.birthday) { $("infoBirthday").style.display = "flex"; $("valBirthday").textContent = info.birthday; }
+  
+  if(info.location || info.school || info.college || info.university || info.birthday) {
+      $("userInfoBox").style.display = "block";
+  } else {
+      $("userInfoBox").style.display = "none";
+  }
+}
+
+// =========================================
+// BIO EDIT FUNCTION
+// =========================================
+function editBio() {
+    const currentBio = U.bio || "";
+    const newBio = prompt("Enter your premium bio:", currentBio);
+    if (newBio !== null && newBio.trim() !== currentBio) {
+        ref.update({ bio: newBio.trim() }).then(() => {
+            toast("Bio updated ✨");
+        }).catch(err => {
+            toast("Failed to update bio: " + err.message);
+        });
+    }
+}
+
+async function trackProfileView(targetUid) {
+    if (me === targetUid) return; 
+    try {
+        const viewRef = db.ref("profile_views/" + targetUid + "/" + me);
+        const snap = await viewRef.once("value");
+        if (!snap.exists()) {
+            await viewRef.set(true);
+            await db.ref("users/" + targetUid + "/views").transaction(v => (v || 0) + 1);
+        }
+    } catch(e) { console.warn("View tracking failed: ", e); }
+}
+
+async function handleLike(btn, postId, coll, postUid) {
+    if (!me) return;
+    const likeRef = fdb.collection("userLikes").doc(me.uid);
+    const postRef = fdb.collection(coll).doc(postId);
+    const isLiked = btn.classList.contains("liked");
+    btn.disabled = true;
+    try {
+        if (isLiked) {
+            await likeRef.set({ [postId]: firebase.firestore.FieldValue.delete() }, { merge: true });
+            await postRef.update({ likeCount: firebase.firestore.FieldValue.increment(-1) });
+            Likers.record(coll, postId, false);
+            delete myLikes[postId];
+            btn.classList.remove("liked");
+            btn.innerHTML = "<span>🤍</span> Like";
+        } else {
+            await likeRef.set({ [postId]: true }, { merge: true });
+            await postRef.update({ likeCount: firebase.firestore.FieldValue.increment(1) });
+            Likers.record(coll, postId, true);
+            myLikes[postId] = true;
+            btn.classList.add("liked");
+            btn.innerHTML = "<span>❤️</span> Liked";
+            if (postUid && postUid !== me.uid) Notify.send("like", postUid, { videoId: postId });
+        }
+        const it = (mine.concat(liked)).find(x => x.id === postId && x.coll === coll);
+        if (it) { it.likes = Math.max(0, (it.likes || 0) + (isLiked ? -1 : 1)); }
+        const lc = btn.closest(".fb-card") && btn.closest(".fb-card").querySelector(".lkc");
+        if (lc) lc.textContent = "❤️ " + Math.max(0, (parseInt(lc.textContent.replace(/\D/g, "")) || 0) + (isLiked ? -1 : 1)) + " Likes";
+    } catch(e) { toast("Like failed: " + e.message); }
+    btn.disabled = false;
+}
+
+function openEditModal(id, coll, text) {
+  currentPostId = id; currentPostColl = coll;
+  $("editText").value = text || "";
+  $("editModal").style.display = "flex";
+}
+function closeEditModal() {
+  $("editModal").style.display = "none";
+  currentPostId = null; currentPostColl = null;
+}
+async function saveEdit() {
+  if(!currentPostId || !currentPostColl) return;
+  try {
+    await fdb.collection(currentPostColl).doc(currentPostId).update({ text: $("editText").value.trim() });
+    toast("Post updated ✨"); closeEditModal(); loadPosts();
+  } catch(e) { toast("Error: " + e.message); }
+}
+async function deletePost() {
+  if(!currentPostId || !currentPostColl) return;
+  if(!confirm("Are you sure you want to delete this post?")) return;
+  try {
+    await fdb.collection(currentPostColl).doc(currentPostId).delete();
+    toast("Post deleted 🗑️"); closeEditModal(); loadPosts();
+  } catch(e) { toast("Error: " + e.message); }
+}
+
+function tile(it, i){
+  if(it.kind==="video"){
+    let thumb = it.thumb || "";
+    if(!thumb && it.url && it.url.match(/\.mp4$/i)) thumb = it.url.replace(/\.mp4$/i, '.jpg');
+    const inner=thumb?'<img src="'+esc(thumb)+'" alt="" onerror="this.style.display=\'none\'">':"";
+    return '<div class="t v'+(thumb?"":" ph")+'" data-open="'+i+'">'+inner+'<span class="play">▶</span></div>';
+  }
+  if(it.kind==="image")return '<div class="t" data-open="'+i+'"><img src="'+esc(it.img)+'" alt="" loading="lazy"></div>';
+  return '<div class="t tx" data-open="'+i+'">'+esc((it.text||"").slice(0,90))+'</div>';
+}
+
+function feedCard(it){
+  let mediaHtml = "";
+  if(it.kind === "video" && it.url) {
+      mediaHtml = `<video src="${it.url}" controls playsinline class="fb-card-media"></video>`;
+  } else if(it.kind === "image" && it.img) {
+      mediaHtml = `<img src="${it.img}" class="fb-card-media" alt="">`;
+  }
+  let textHtml = it.text ? `<div class="fb-card-text">${esc(it.text)}</div>` : "";
+  const dotAction = `onclick="openEditModal('${it.id}', '${it.coll}', \`${esc(it.text).replace(/`/g, '\\`')}\`)"`;
+
+  return `
+    <div class="fb-card">
+        <div class="fb-card-head">
+            <img src="${it.photo || 'https://via.placeholder.com/42/1c1c1e/e5b83b?text=U'}">
+            <div class="info">
+                <b>${esc(it.name)}</b><span>Just now • 🌍 Public</span>
+            </div>
+            <div class="dots" ${dotAction}>⋯</div>
+        </div>
+        ${textHtml}${mediaHtml}
+        <div class="fb-card-stats">
+            <span class="lkc" style="cursor:pointer" onclick="Likers.open('${it.coll}','${it.id}',${it.likes||0})">❤️ ${it.likes||0} Likes</span><span>💬 ${it.comments||0} Comments</span>
+        </div>
+        <div class="fb-card-actions">
+            <button class="fb-act-btn${myLikes[it.id]?' liked':''}" onclick="handleLike(this, '${it.id}', '${it.coll}', '${it.uid}')"><span>${myLikes[it.id]?'❤️':'🤍'}</span> ${myLikes[it.id]?'Liked':'Like'}</button>
+            <button class="fb-act-btn" onclick="location.href='comments.html?v=${it.id}&c=${it.coll}'"><span>💬</span> Comment</button>
+            <button class="fb-act-btn"><span>↪️</span> Share</button>
+        </div>
+    </div>
+  `;
+}
+
+let shown=[];
+function paint(){
+  if(tab === "friends") {
+    $("grid").style.display = "none"; $("friendsContainer").style.display = "block"; loadFriendsList(); return;
+  }
+  $("friendsContainer").style.display = "none";
+  $("grid").style.display = tab === "video" ? "grid" : "block";
+  let list = tab === "liked" ? liked : mine.filter(x => x.kind === tab);
+  shown = list;
+  if (list.length === 0) {
+    $("grid").className = "grid-v";
+    $("grid").innerHTML = '<div class="empty-g">No '+(tab==="liked"?"liked posts":tab+"s")+' yet</div>';
+    return;
+  }
+  if (tab === "video") {
+    $("grid").className = "grid-v";
+    $("grid").innerHTML = list.map(tile).join("");
+  } else {
+    $("grid").className = "grid-feed";
+    $("grid").innerHTML = list.map(feedCard).join("");
+  }
+}
+
+async function loadFriendsList() {
+    const fc = $("friendsContainer");
+    fc.innerHTML = '<div class="empty-g">Loading friends...</div>';
+    try {
+        const snap = await fdb.collection("friends").doc(me.uid).collection("list").get();
+        if(snap.empty) { fc.innerHTML = '<div class="empty-g">No friends yet</div>'; return; }
+        let html = "";
+        for(const doc of snap.docs) {
+            const fData = doc.data();
+            html += `<div class="friend-item"><img src="${fData.photo || 'https://via.placeholder.com/50/1c1c1e/e5b83b?text=U'}"><div class="f-name">${fData.name || "User"}</div></div>`;
+        }
+        fc.innerHTML = html;
+    } catch(e) { fc.innerHTML = '<div class="empty-g">Error loading friends</div>'; }
+}
+
+async function loadLiked(){
+  try{
+    const s=await fdb.collection("userLikes").doc(me.uid).get();
+    const data = s.data() || {};
+    const ids=Object.keys(data).filter(k=>data[k]===true).slice(0,30);
+    const ds=await Promise.all(ids.map(id=>fdb.collection("post").doc(id).get().catch(()=>null)));
+    liked=ds.filter(d=>d&&d.exists).map(d=>toItem(d,"post"));
+  }catch(e){liked=[]}
+  paint();
+}
+
+function toItem(d,coll){
+  const v=d.data(),ts=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():0;
+  if(coll==="post")return{id:d.id,coll:coll,kind:"video",ts,thumb:v.thumb||"",url:v.url||"",views:v.viewCount||0,likes:v.likeCount||0,comments:v.commentCount||0,uid:v.uid,name:v.name||U.name,photo:v.photo||U.photo,text:v.text||""};
+  if(v.mediaChunks)return null;
+  return v.mediaUrl?{id:d.id,coll:coll,kind:"image",ts,img:v.mediaUrl,likes:v.likeCount||0,comments:v.commentCount||0,uid:v.uid,name:v.name||U.name,photo:v.photo||U.photo,text:v.text||""}
+                   :{id:d.id,coll:coll,kind:"text",ts,text:v.text||"",bg:v.bgColor,likes:v.likeCount||0,comments:v.commentCount||0,uid:v.uid,name:v.name||U.name,photo:v.photo||U.photo};
+}
+
+async function loadPosts(){
+  const q=c=>fdb.collection(c).where("uid","==",me.uid).get().then(s=>s.docs.map(d=>toItem(d,c))).catch(e=>{return[]});
+  const [a,b]=await Promise.all([q("post"),q("posts")]);
+  mine=a.concat(b).filter(Boolean).sort((x,y)=>y.ts-x.ts);
+  paint();
+}
+
+$("tabs").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  tab=b.dataset.tab;
+  if(tab==="liked") { loadLiked(); } else { paint(); }
+};
+
+$("grid").addEventListener("click", function(e) {
+  const t = e.target.closest(".t"); if(!t) return;
+  const it = shown[+t.dataset.open]; if(!it) return;
+  if(it.kind === "video" && it.url) window.open(it.url, '_blank'); 
+});
+
+/* ---- photo / cover upload fix ---- */
+$("coverBtn").onclick=()=>$("coverFile").click();
+$("avatar").onclick=e=>{ if(e.target.closest("#plusBtn")) return; $("avatarFile").click(); };
+
+$("coverFile").onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  try{
+    toast("Uploading Cover... Please wait.");
+    // কভার ফটো সাইজ ছোট করা হচ্ছে যেন ডেটাবেসে সহজে সেভ হয় (Max Width 600px, Quality 50%)
+    const base64Img = await compress(f, 600, 0.5); 
+    await ref.update({cover: base64Img});
+    toast("Cover updated ✨");
+  }catch(x){
+    toast("Failed to upload: Image too large. Try another one.");
+    console.error(x);
+  } finally {
+    e.target.value = ''; // পুনরায় ছবি সিলেক্ট করার জন্য ইনপুট রিসেট করা হলো
+  }
+};
+
+$("avatarFile").onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  try{
+    toast("Uploading Photo...");
+    // প্রোফাইল পিকচার ছোট করা হচ্ছে (Max Width 250px, Quality 60%)
+    const base64Img = await compress(f, 250, 0.6);
+    await ref.update({photo: base64Img});
+    toast("Photo updated ✨");
+  }catch(x){
+    toast("Failed to upload photo.");
+    console.error(x);
+  } finally {
+    e.target.value = '';
+  }
+};
+
+$("uid").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("uid").textContent.replace("@user",""));toast("ID copied")};
+
+auth.onAuthStateChanged(user=>{
+  if(!user){location.href=LOGIN_PAGE;return}
+  const wanted=new URLSearchParams(location.search).get("uid");
+  if(wanted&&wanted!==user.uid){ location.replace("view-profile.html?uid="+encodeURIComponent(wanted)); return; }   // another person's profile
+  me=user;ref=db.ref("users/"+user.uid);
+  loadCounts();
+  ref.on("value",s=>{U=s.val()||{};render()},err=>toast("Database error: "+err.message));
+  loadMyLikes().then(loadPosts);
+});
+</script>
+<script src="notify.js"></script>
+<script src="likers.js"></script>
+<script src="footer.js"></script>
+</body>
+</html>

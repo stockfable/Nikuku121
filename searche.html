@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Search</title>
+<style>
+:root{--bg:#09090b;--card:#18181b;--text:#fafafa;--muted:#a1a1aa;--accent:#ff3d81;--border:#27272a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bg);border-bottom:1px solid var(--border)}
+.icon-btn{width:40px;height:40px;flex-shrink:0;border:none;border-radius:50%;background:none;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn:active{background:rgba(255,255,255,.08)}
+.icon-btn svg{width:24px;height:24px}
+.field{flex:1;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:var(--card);border:1px solid var(--border)}
+.field:focus-within{border-color:var(--accent)}
+.field svg{width:19px;height:19px;color:var(--muted);flex-shrink:0}
+.field input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font-size:16px}
+.field input::placeholder{color:var(--muted)}
+#clearBtn{display:none;width:24px;height:24px;border:none;background:none;color:var(--muted);cursor:pointer}
+#clearBtn svg{width:18px;height:18px}
+#micBtn.listening{color:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{background:rgba(255,61,129,.18)}}
+.list{padding:8px 12px 24px}
+.item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.thumb{width:128px;height:76px;flex-shrink:0;border-radius:10px;background:#000;object-fit:cover;overflow:hidden;position:relative}
+.thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.thumb svg{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);color:#fff;opacity:.9;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.meta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.title{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.title mark{background:none;color:var(--accent)}
+.sub{font-size:12px;color:var(--muted)}
+.state{text-align:center;color:var(--muted);padding:56px 24px;font-size:14px;line-height:1.6}
+.state svg{width:44px;height:44px;margin-bottom:10px;opacity:.5}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button class="icon-btn" onclick="history.length>1?history.back():location.href='index.html'" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div class="field">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input id="q" type="search" placeholder="Video title khujun" autocomplete="off" enterkeyhint="search">
+    <button id="clearBtn" aria-label="Clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
+  </div>
+  <button class="icon-btn" id="micBtn" aria-label="Voice search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>
+  </button>
+</div>
+
+<div class="list" id="results"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain: "dating-3182f.firebaseapp.com",
+  databaseURL: "https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId: "dating-3182f",
+  appId: "1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const fdb = firebase.firestore();
+
+/* ---- Settings: nijer video page-er shathe milie nin ---- */
+const VIDEO_PAGE = 'videos.html';             // result-e click korle ekhane jabe (?id=VIDEO_ID)
+const SOURCES = [
+  { collection: 'posts',  videoOnly: true },  // index.html er posts (shudhu video)
+  { collection: 'videos', videoOnly: false }  // jodi alada "videos" collection thake
+];
+const TITLE_FIELDS = ['title', 'caption', 'text', 'description'];
+/* ------------------------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let all = [];
+let loaded = false;
+
+function titleOf(d){
+  for (const f of TITLE_FIELDS) if (d[f] && String(d[f]).trim()) return String(d[f]).trim();
+  return '';
+}
+function isVideo(d){
+  const u = d.mediaUrl || d.videoUrl || d.url || '';
+  return d.mediaType === 'video' || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(u);
+}
+
+async function loadAll(){
+  const seen = new Set();
+  for (const src of SOURCES) {
+    try {
+      let snap;
+      try { snap = await fdb.collection(src.collection).orderBy('createdAt','desc').limit(300).get(); }
+      catch(e){ snap = await fdb.collection(src.collection).limit(300).get(); }
+      snap.forEach(doc => {
+        const d = doc.data();
+        if (src.videoOnly && !isVideo(d)) return;
+        const key = src.collection + doc.id;
+        if (seen.has(key)) return;
+        seen.add(key);
+        all.push({ id: doc.id, title: titleOf(d), url: d.mediaUrl || d.videoUrl || d.url || '', name: d.name || d.userName || '' });
+      });
+    } catch(e){ console.warn('Search load failed for', src.collection, e); }
+  }
+  loaded = true;
+  render();
+}
+
+function highlight(title, words){
+  let out = esc(title);
+  words.forEach(w => {
+    if (!w) return;
+    const re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+    out = out.replace(re, '<mark>$1</mark>');
+  });
+  return out;
+}
+
+function render(){
+  const box = $('results');
+  const q = $('q').value.trim().toLowerCase();
+  $('clearBtn').style.display = q ? 'block' : 'none';
+
+  if (!loaded) { box.innerHTML = '<div class="state">Loading...</div>'; return; }
+  if (!q) {
+    box.innerHTML = '<div class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><br>Video-r title likhe khujun</div>';
+    return;
+  }
+  const words = q.split(/\s+/);
+  const hits = all.filter(v => {
+    const t = (v.title + ' ' + v.name).toLowerCase();
+    return words.every(w => t.includes(w));
+  });
+  if (!hits.length) {
+    box.innerHTML = '<div class="state">"' + esc(q) + '" er jonno kono video pawa jayni.<br>Onno keyword diye try korun.</div>';
+    return;
+  }
+  box.innerHTML = hits.map(v => `
+    <div class="item" onclick="location.href='${VIDEO_PAGE}?id=${encodeURIComponent(v.id)}'">
+      <div class="thumb">
+        ${v.url ? `<video src="${esc(v.url)}#t=0.5" preload="metadata" muted playsinline></video>` : ''}
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </div>
+      <div class="meta">
+        <div class="title">${highlight(v.title || 'Untitled video', words)}</div>
+        <div class="sub">${esc(v.name || '')}</div>
+      </div>
+    </div>`).join('');
+}
+
+let timer;
+$('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 200); });
+$('clearBtn').onclick = () => { $('q').value = ''; render(); $('q').focus(); };
+
+/* Mic: voice diye search */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $('micBtn');
+if (!SR) { mic.style.display = 'none'; }
+else {
+  const rec = new SR();
+  rec.lang = 'bn-BD';
+  rec.interimResults = false;
+  rec.onstart = () => mic.classList.add('listening');
+  rec.onend = () => mic.classList.remove('listening');
+  rec.onresult = e => { $('q').value = e.results[0][0].transcript; render(); };
+  mic.onclick = () => { try { rec.start(); } catch(e){} };
+}
+
+render();
+loadAll();
+setTimeout(() => $('q').focus(), 150);
+</script>
+</body>
+</html>

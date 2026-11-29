@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>About Us</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.stat{background:var(--card);border-radius:14px;padding:14px 6px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--muted);font-size:12px}
+.stat.earn b{color:var(--green)}
+.post{background:var(--card);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.post-head{display:flex;align-items:center;padding:12px 14px;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff2d75,#ff6a3d);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.post-head .who{flex:1;min-width:0}
+.post-head .who b{font-size:14px;display:block}
+.post-head .who small{color:var(--muted);font-size:12px}
+.post-head .del{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer}
+.post video{width:100%;max-height:420px;background:#000;display:block}
+.post-cap{padding:12px 14px;font-size:14px;line-height:1.5;word-break:break-word}
+.post-meta{padding:0 14px 12px;color:var(--muted);font-size:12px}
+.ad{margin:-4px 0 12px;background:#15151a;border:1px dashed #44444a;border-radius:16px;padding:12px 14px}
+.ad .tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between}
+.ad .slot{min-height:90px;display:flex;align-items:center;gap:12px}
+.ad .slot .ico{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#0a84ff,#bf5af2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.ad .slot b{font-size:14px;display:block}
+.ad .slot small{color:var(--muted);font-size:12px}
+.ad .slot a{margin-left:auto;background:var(--blue);color:#fff;text-decoration:none;font-size:13px;padding:8px 14px;border-radius:18px;white-space:nowrap}
+.progress{height:6px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:12px;display:none}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#ff2d75,#ff6a3d);transition:width .2s}
+.filebox{background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:10px;font-size:14px}
+.filebox i{font-size:26px;display:block;margin-bottom:8px;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>About Us</h1></div>
+  <div class="content">
+
+    <div class="hero">
+      <div class="big"><i class="fa-solid fa-circle-play"></i></div>
+      <h2>Post. Share. Earn.</h2>
+      <p>Video post koro, ad theke income koro</p>
+    </div>
+
+    <p class="hint" style="text-align:center;margin-bottom:16px">
+      Amader platform e ekhane manush video post kore tader follower der sathe share kore ar ad revenue theke taka kamay.
+    </p>
+
+    <div class="section-title">Your Earnings</div>
+    <div class="stats">
+      <div class="stat"><b id="sPosts">0</b><small>Posts</small></div>
+      <div class="stat"><b id="sViews">0</b><small>Views</small></div>
+      <div class="stat earn"><b id="sEarn">৳0.00</b><small>Estimated</small></div>
+    </div>
+
+    <div class="section-title">How it works</div>
+    <div class="group">
+      <div class="item" style="cursor:default"><div class="icon-box blue"><i class="fa-solid fa-video"></i></div>
+        <div class="item-text"><b>1. Video post koro</b><small>Tomar video upload kore caption lekho</small></div></div>
+      <div class="item" style="cursor:default"><div class="icon-box orange"><i class="fa-solid fa-rectangle-ad"></i></div>
+        <div class="item-text"><b>2. Ad dekhano hoy</b><small>Protiti video-r niche sponsored ad thake</small></div></div>
+      <div class="item" style="cursor:default"><div class="icon-box green"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="item-text"><b>3. Taka kamao</b><small>Ad view theke revenue share paw</small></div></div>
+    </div>
+
+    <div class="section-title">Create Post</div>
+    <div class="filebox" id="pick"><i class="fa-solid fa-cloud-arrow-up"></i><span id="pickText">Video select korte tap koro (max 50MB)</span></div>
+    <input type="file" id="file" accept="video/*" style="display:none">
+    <textarea class="input" id="cap" placeholder="Caption likho..." maxlength="300" style="min-height:80px"></textarea>
+    <div class="progress" id="prog"><div id="bar"></div></div>
+    <button class="btn" id="postBtn"><i class="fa-solid fa-paper-plane"></i> Post Video</button>
+
+    <div class="section-title">Latest Videos</div>
+    <div id="feed"></div>
+    <div class="empty" id="empty" style="display:none"><i class="fa-solid fa-film"></i>Ekhono kono video nei. Prothom post-ta tumi koro!</div>
+
+    <div class="group" style="margin-top:20px">
+      <div class="item" onclick="showToast('Terms of Service')"><div class="icon-box blue"><i class="fa-solid fa-file-contract"></i></div>
+        <div class="item-text"><b>Terms of Service</b></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+      <div class="item" onclick="showToast('Privacy Policy')"><div class="icon-box green"><i class="fa-solid fa-user-shield"></i></div>
+        <div class="item-text"><b>Privacy Policy</b></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+      <div class="item" onclick="location.href='help.html'"><div class="icon-box orange"><i class="fa-solid fa-headset"></i></div>
+        <div class="item-text"><b>Contact Us</b></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:24px">Version 2.1.0 · © 2026 All rights reserved.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+<script src="common.js"></script>
+<script>
+const EARN_PER_AD_VIEW = 0.05;      // ৳ per ad view (creator share) - nijer hishab moto change koro
+const MAX_MB = 50;
+
+// Ad config: real ad network (AdSense etc.) er code ekhane boshao
+const AD_CONFIG = {
+  enabled: true,
+  houseAds: [
+    { icon: 'fa-bag-shopping', title: 'Special Offer', text: 'Aj-i dekhun notun collection', link: '#' },
+    { icon: 'fa-mobile-screen', title: 'Download Our App', text: 'Aro feature, aro moja', link: '#' },
+    { icon: 'fa-graduation-cap', title: 'Learn Online', text: 'Ghore boshe notun skill shekho', link: '#' }
+  ]
+};
+
+let me = null, file = null;
+const $ = id => document.getElementById(id);
+const feed = $('feed');
+
+requireUser(u => { me = u; loadFeed(); watchStats(); });
+
+/* ---------- Upload ---------- */
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (!f.type.startsWith('video/')) return showToast('Sudhu video file dao');
+  if (f.size > MAX_MB * 1024 * 1024) return showToast('Video ' + MAX_MB + 'MB er cheye boro');
+  file = f;
+  $('pickText').innerText = f.name;
+};
+
+$('postBtn').onclick = () => {
+  if (!file) return showToast('Age ekta video select koro');
+  const caption = $('cap').value.trim();
+  const safe = file.name.replace(/[^\w.\-]/g, '_');
+  const task = firebase.storage().ref('videos/' + me.uid + '/' + Date.now() + '_' + safe).put(file, { contentType: file.type });
+  $('postBtn').disabled = true;
+  $('prog').style.display = 'block';
+
+  task.on('state_changed',
+    s => { $('bar').style.width = (s.bytesTransferred / s.totalBytes * 100) + '%'; },
+    err => { showToast(err.message); reset(); },
+    async () => {
+      const url = await task.snapshot.ref.getDownloadURL();
+      await db.ref('posts').push({
+        uid: me.uid,
+        name: me.displayName || (me.email ? me.email.split('@')[0] : 'User'),
+        caption, url, time: Date.now(), views: 0, adViews: 0
+      });
+      showToast('Video post hoyeche!');
+      $('cap').value = ''; file = null; $('pickText').innerText = 'Video select korte tap koro (max 50MB)';
+      reset(); loadFeed();
+    });
+};
+function reset() { $('postBtn').disabled = false; $('prog').style.display = 'none'; $('bar').style.width = '0'; }
+
+/* ---------- Feed (video + ad) ---------- */
+async function loadFeed() {
+  const snap = await db.ref('posts').orderByChild('time').limitToLast(20).once('value');
+  const posts = [];
+  snap.forEach(c => posts.push({ id: c.key, ...c.val() }));
+  posts.reverse();
+  feed.innerHTML = '';
+  $('empty').style.display = posts.length ? 'none' : 'block';
+  posts.forEach((p, i) => {
+    feed.appendChild(buildPost(p));
+    if (AD_CONFIG.enabled) feed.appendChild(buildAd(p, i));   // protiti video-r sathe ad
+  });
+}
+
+function buildPost(p) {
+  const d = document.createElement('div');
+  d.className = 'post';
+  d.innerHTML = `
+    <div class="post-head">
+      <div class="avatar"></div>
+      <div class="who"><b></b><small></small></div>
+    </div>
+    <video controls playsinline preload="metadata"></video>
+    <div class="post-cap"></div>
+    <div class="post-meta"></div>`;
+  d.querySelector('.avatar').textContent = (p.name || 'U')[0].toUpperCase();
+  d.querySelector('.who b').textContent = p.name || 'User';
+  d.querySelector('.who small').textContent = new Date(p.time).toLocaleString();
+  d.querySelector('.post-cap').textContent = p.caption || '';
+  d.querySelector('.post-meta').innerHTML = '<i class="fa-solid fa-eye"></i> <span class="vc"></span> views';
+  d.querySelector('.vc').textContent = p.views || 0;
+
+  const v = d.querySelector('video');
+  if (/^https:\/\//.test(p.url)) v.src = p.url;
+  let counted = false;
+  v.addEventListener('play', () => {
+    if (counted) return; counted = true;
+    db.ref('posts/' + p.id + '/views').transaction(n => (n || 0) + 1);
+  });
+
+  if (me && p.uid === me.uid) {
+    const del = document.createElement('button');
+    del.className = 'del'; del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+    del.onclick = () => {
+      if (!confirm('Ei post delete korbe?')) return;
+      db.ref('posts/' + p.id).remove().then(() => { showToast('Deleted'); loadFeed(); });
+    };
+    d.querySelector('.post-head').appendChild(del);
+  }
+  return d;
+}
+
+function buildAd(p, i) {
+  const a = AD_CONFIG.houseAds[i % AD_CONFIG.houseAds.length];
+  const d = document.createElement('div');
+  d.className = 'ad';
+  d.innerHTML = `
+    <div class="tag"><span>Sponsored</span><span>Ad</span></div>
+    <div class="slot">
+      <div class="ico"><i class="fa-solid ${a.icon}"></i></div>
+      <div><b></b><small></small></div>
+      <a href="${a.link}" target="_blank" rel="noopener sponsored">Open</a>
+    </div>`;
+  d.querySelector('b').textContent = a.title;
+  d.querySelector('small').textContent = a.text;
+
+  /* Real ad network use korle upor er .slot er bodole ekhane tader <ins> / script boshao */
+
+  // Ad 60%+ dekha gele 1.5s por ekbar adViews count hobe
+  let timer = null, done = false;
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting && !done) {
+        timer = setTimeout(() => {
+          done = true; io.disconnect();
+          db.ref('posts/' + p.id + '/adViews').transaction(n => (n || 0) + 1);
+        }, 1500);
+      } else clearTimeout(timer);
+    });
+  }, { threshold: 0.6 });
+  io.observe(d);
+  return d;
+}
+
+/* ---------- My earnings ---------- */
+function watchStats() {
+  db.ref('posts').orderByChild('uid').equalTo(me.uid).on('value', snap => {
+    let posts = 0, views = 0, ads = 0;
+    snap.forEach(c => { const v = c.val(); posts++; views += v.views || 0; ads += v.adViews || 0; });
+    $('sPosts').innerText = posts;
+    $('sViews').innerText = views;
+    $('sEarn').innerText = '৳' + (ads * EARN_PER_AD_VIEW).toFixed(2);
+  });
+}
+</script>
+</body>
+</html>

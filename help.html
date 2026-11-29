@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Help Center</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Help Center</h1></div>
+  <div class="content">
+    <div class="section-title">Frequently Asked</div>
+    <div class="group">
+      <div class="faq"><div class="faq-q">Kivabe profile edit korbo?<i class="fa-solid fa-chevron-down"></i></div>
+        <div class="faq-a">Profile tab e giye edit button e tap koro. Tomar photo, bio ar info change korte parbe.</div></div>
+      <div class="faq"><div class="faq-q">Kivabe kaukey block korbo?<i class="fa-solid fa-chevron-down"></i></div>
+        <div class="faq-a">Settings theke Blocked Users e giye user add koro. Block kora user tomake message korte parbe na.</div></div>
+      <div class="faq"><div class="faq-q">Password bhule gesi, ki korbo?<i class="fa-solid fa-chevron-down"></i></div>
+        <div class="faq-a">Account Security e giye Change Password e tap koro. Tomar email e reset link pathano hobe.</div></div>
+      <div class="faq"><div class="faq-q">Video call e filter kivabe lagabo?<i class="fa-solid fa-chevron-down"></i></div>
+        <div class="faq-a">Settings > Video Call Filters e giye pochonder filter select kore Save koro.</div></div>
+      <div class="faq"><div class="faq-q">Account delete korte chaile?<i class="fa-solid fa-chevron-down"></i></div>
+        <div class="faq-a">Account Security page er niche Delete Account button ache. Mone rekho eta permanent.</div></div>
+    </div>
+
+    <div class="section-title">Contact Support</div>
+    <input class="input" id="subject" placeholder="Subject" style="margin-bottom:10px">
+    <textarea class="input" id="msg" placeholder="Tomar problem ta likho..."></textarea>
+    <button class="btn" onclick="send()"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+document.querySelectorAll('.faq-q').forEach(q => q.onclick = () => q.parentElement.classList.toggle('open'));
+
+function send() {
+  const s = document.getElementById('subject').value.trim(), m = document.getElementById('msg').value.trim();
+  if (!s || !m) return showToast('Subject ar message duto-i dao');
+  requireUser(u => {
+    db.ref('support').push({ uid: u.uid, email: u.email || '', subject: s, message: m, time: Date.now() })
+      .then(() => {
+        showToast('Message pathano hoyeche!');
+        document.getElementById('subject').value = '';
+        document.getElementById('msg').value = '';
+      }).catch(e => showToast(e.message));
+  });
+}
+</script>
+</body>
+</html>

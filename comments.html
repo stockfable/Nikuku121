@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comments</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0a0c;--card:#16161a;--card2:#1f1f24;--border:#27272a;--ac:#ff3d81;--ac2:#9855f5;--mut:#8b8b95}
+html,body{height:100%}
+body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+.wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,10,12,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px}
+.bar{display:flex;align-items:center;gap:12px}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bar h1{font-size:18px;font-weight:700;flex:1}
+.cnt{font-size:12px;color:var(--mut);font-weight:600}
+.ctx{margin-top:10px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx b{color:#fff}
+
+.list{flex:1;padding:6px 16px calc(90px + env(safe-area-inset-bottom,0px))}
+.c{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:linear-gradient(135deg,var(--ac),var(--ac2));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.body{flex:1;min-width:0}
+.nm{font-size:13px;font-weight:700}
+.nm small{font-weight:500;color:var(--mut);margin-left:6px;font-size:11px}
+.tx{font-size:15px;line-height:1.4;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.del{border:0;background:none;color:var(--mut);font-size:12px;font-weight:600;margin-top:6px;cursor:pointer;padding:0}
+.empty{text-align:center;color:var(--mut);padding:70px 24px;font-size:14px;line-height:1.6}
+.empty b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.err{color:#ff8a8a}
+.sk{height:60px;border-radius:12px;margin-top:12px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.inbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,10,12,.96);border-top:1px solid var(--border);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.in{max-width:520px;margin:0 auto;display:flex;align-items:flex-end;gap:10px}
+.in textarea{flex:1;min-height:44px;max-height:110px;border-radius:22px;border:1px solid var(--border);background:var(--card);color:#fff;
+  font-size:15px;font-family:inherit;padding:11px 16px;outline:none;resize:none;line-height:1.3}
+.in textarea:focus{border-color:var(--ac)}
+.in textarea::placeholder{color:#6b6b74}
+.send{width:44px;height:44px;border-radius:50%;border:0;flex:none;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center}
+.send svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.send[disabled]{opacity:.5;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222228;border:1px solid var(--border);
+  padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:99;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="bar">
+      <button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <h1>Comments</h1><span class="cnt" id="cnt"></span>
+    </div>
+    <div class="ctx" id="ctx"></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="inbar">
+  <div class="in">
+    <textarea id="txt" rows="1" maxlength="500" placeholder="Add a comment..."></textarea>
+    <button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.8 11.4 21 3l-8.4 18.2-2.3-7.6z"/></svg></button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="notify.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html";
+/* Open as: comment.html?v=<videoDocId>&c=<collection>   (c defaults to "post") */
+const qs=new URLSearchParams(location.search);
+const VID=qs.get("v")||qs.get("id")||"";
+const COL=/^[A-Za-z0-9_-]+$/.test(qs.get("c")||"")?qs.get("c"):"post";
+
+const auth=firebase.auth(), db=firebase.database(), fdb=firebase.firestore(), FV=firebase.firestore.FieldValue;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3200)}
+function timeAgo(ts){
+  if(!ts) return "Just now";
+  const d=ts.toDate?ts.toDate():new Date(ts), s=Math.floor((Date.now()-d)/1000);
+  if(s<60) return "Just now"; if(s<3600) return Math.floor(s/60)+"m"; if(s<86400) return Math.floor(s/3600)+"h";
+  if(s<604800) return Math.floor(s/86400)+"d"; return d.toLocaleDateString();
+}
+
+let ownerUid="", me=null, myData={name:"User",photo:""}, myThumb="", rows=[], loaded=false, loadError="";
+const okImg=u=>/^(https?:|data:image\/)/i.test(u||"");
+
+function avatarThumb(){
+  return new Promise(res=>{
+    const p=myData.photo; if(!okImg(p)) return res("");
+    const im=new Image(); if(!p.startsWith("data:")) im.crossOrigin="anonymous";
+    im.onload=()=>{ try{
+      const c=document.createElement("canvas"); c.width=c.height=96; const x=c.getContext("2d");
+      const s=Math.max(96/im.naturalWidth,96/im.naturalHeight);
+      x.drawImage(im,(96-im.naturalWidth*s)/2,(96-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);
+      res(c.toDataURL("image/jpeg",.7)); }catch(e){res("");} };
+    im.onerror=()=>res(""); im.src=p;
+  });
+}
+
+function paint(){
+  const L=$("list");
+  if(loadError){
+    L.innerHTML='<div class="empty"><b class="err">Comments could not load</b>'+esc(loadError)+
+      '<br><br>Check Firestore rules for <code>'+esc(COL)+'/{id}/comments</code> (read needs a signed-in user).</div>';
+    $("cnt").textContent=""; return;
+  }
+  if(!loaded){ L.innerHTML='<div class="sk"></div>'.repeat(5); return; }
+  $("cnt").textContent=rows.length?rows.length+(rows.length===1?" comment":" comments"):"";
+  if(!rows.length){ L.innerHTML='<div class="empty"><b>No comments yet</b>Be the first to comment.</div>'; return; }
+  L.innerHTML=rows.map(r=>{
+    const mine=me&&r.uid===me.uid;
+    const av=okImg(r.photo)?'<img alt="" src="'+esc(r.photo)+'">':esc((r.name||"U").charAt(0).toUpperCase());
+    return '<div class="c"><div class="av">'+av+'</div><div class="body"><div class="nm">'+esc(r.name||"User")+
+      '<small>'+timeAgo(r.t||r.createdAt)+'</small></div><div class="tx">'+esc(r.text)+'</div>'+
+      (mine?'<button class="del" data-id="'+esc(r.id)+'">Delete</button>':'')+'</div></div>';
+  }).join("");
+}
+
+function listen(){
+  fdb.collection(COL).doc(VID).collection("comments").orderBy("t","desc").limit(100).onSnapshot(snap=>{
+    rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); loaded=true; loadError=""; paint();
+  },err=>{ console.error("Comments error:",err); loadError=err.message||String(err); loaded=true; paint(); });
+}
+
+async function loadContext(){
+  try{
+    const d=await fdb.collection(COL).doc(VID).get(), v=d.data()||{};
+    ownerUid=v.uid||""; const t=v.title||v.caption||v.text||"", by=v.userName||v.name||"";
+    $("ctx").innerHTML=(by?'<b>'+esc(by)+'</b> ':'')+esc(String(t).slice(0,80));
+  }catch(e){ /* optional */ }
+}
+
+async function send(){
+  const text=$("txt").value.trim(); if(!text) return;
+  const btn=$("send"); btn.disabled=true;
+  try{
+    await fdb.collection(COL).doc(VID).collection("comments").add({
+      uid:me.uid, name:myData.name, photo:myThumb, text:text.slice(0,500), createdAt:FV.serverTimestamp(), t:FV.serverTimestamp()
+    });
+    $("txt").value=""; $("txt").style.height="auto";
+    Notify.send("comment",ownerUid,{videoId:VID,text:text,unique:false});
+    // best effort: bump the counter on the video doc (field name: commentCount)
+    fdb.collection(COL).doc(VID).update({commentCount:FV.increment(1)}).catch(e=>console.warn("Counter not updated:",e.message));
+  }catch(e){
+    console.error("Send error:",e);
+    toast(/permission/i.test(e.message)?"Permission denied - update Firestore rules for comments":"Failed: "+e.message);
+  }
+  btn.disabled=false;
+}
+
+$("send").onclick=send;
+$("txt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
+$("txt").addEventListener("input",e=>{ const t=e.target; t.style.height="auto"; t.style.height=Math.min(110,t.scrollHeight)+"px"; });
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest(".del"); if(!b) return;
+  if(!confirm("Delete this comment?")) return;
+  try{
+    await fdb.collection(COL).doc(VID).collection("comments").doc(b.dataset.id).delete();
+    fdb.collection(COL).doc(VID).update({commentCount:FV.increment(-1)}).catch(()=>{});
+  }catch(err){ toast("Failed: "+err.message); }
+});
+$("back").onclick=()=>{ history.length>1?history.back():location.href="videos.html"; };
+
+paint();
+auth.onAuthStateChanged(async u=>{
+  if(!u){ location.href=LOGIN_PAGE; return; }
+  me=u;
+  if(!VID){ loadError="No video selected (missing ?v= in the URL)."; loaded=true; paint(); return; }
+  try{
+    const s=await db.ref("users/"+u.uid).once("value"), m=s.val()||{};
+    myData={name:m.name||u.displayName||(u.email?u.email.split("@")[0]:"User"),photo:m.photo||u.photoURL||""};
+  }catch(e){ myData={name:u.displayName||"User",photo:u.photoURL||""}; }
+  avatarThumb().then(t=>{ myThumb=t; });
+  loadContext(); listen();
+});
+</script>
+</body>
+</html>

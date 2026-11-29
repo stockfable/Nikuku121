@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Privacy Controls</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header"><button onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button><h1>Privacy Controls</h1></div>
+  <div class="content">
+    <div class="section-title">Visibility</div>
+    <div class="group">
+      <div class="item"><div class="icon-box green"><i class="fa-solid fa-circle"></i></div>
+        <div class="item-text"><b>Show Online Status</b><small>Others can see when you're online</small></div>
+        <label class="switch"><input type="checkbox" data-key="showOnline"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box blue"><i class="fa-solid fa-clock"></i></div>
+        <div class="item-text"><b>Show Last Seen</b></div>
+        <label class="switch"><input type="checkbox" data-key="showLastSeen"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box"><i class="fa-solid fa-id-card"></i></div>
+        <div class="item-text"><b>Public Profile</b><small>Anyone can find your profile</small></div>
+        <label class="switch"><input type="checkbox" data-key="publicProfile"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box orange"><i class="fa-solid fa-location-dot"></i></div>
+        <div class="item-text"><b>Show Distance</b><small>Show how far you are</small></div>
+        <label class="switch"><input type="checkbox" data-key="showDistance"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="section-title">Messaging & Calls</div>
+    <div class="group">
+      <div class="item"><div class="icon-box purple"><i class="fa-solid fa-check-double"></i></div>
+        <div class="item-text"><b>Read Receipts</b></div>
+        <label class="switch"><input type="checkbox" data-key="readReceipts"><span class="slider"></span></label></div>
+      <div class="item"><div class="icon-box blue"><i class="fa-solid fa-comment"></i></div>
+        <div class="item-text"><b>Who can message me</b></div>
+        <select data-key="whoMessage"><option value="everyone">Everyone</option><option value="matches">Matches only</option><option value="nobody">Nobody</option></select></div>
+      <div class="item"><div class="icon-box green"><i class="fa-solid fa-video"></i></div>
+        <div class="item-text"><b>Who can call me</b></div>
+        <select data-key="whoCall"><option value="everyone">Everyone</option><option value="matches">Matches only</option><option value="nobody">Nobody</option></select></div>
+    </div>
+    <p class="hint">Settings automatically save hoye jay.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+bindSettings({ showOnline:true, showLastSeen:true, publicProfile:true, showDistance:true, readReceipts:true, whoMessage:'everyone', whoCall:'matches' });
+</script>
+</body>
+</html>

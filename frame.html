@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Frames & Levels</title>
+<style>
+:root{--bg:#09090b;--card:#16161a;--text:#fafafa;--muted:#9a9aa6;--accent:#fe3978;--border:#26262c;--tc:#fe3978;--tca:rgba(254,57,120,.28)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:60px;overflow-x:hidden}
+ 
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;z-index:20;
+  background:rgba(9,9,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.top .l{display:flex;align-items:center;gap:12px}
+.back{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);text-decoration:none}
+.back svg{width:20px;height:20px}
+.top h1{font-size:18px;font-weight:800;letter-spacing:.2px}
+.mylv{font-size:12px;font-weight:800;padding:7px 13px;border-radius:20px;background:linear-gradient(135deg,rgba(254,57,120,.2),rgba(139,92,246,.2));border:1px solid rgba(254,57,120,.4)}
+ 
+/* hero */
+.hero{position:relative;margin:16px;border-radius:26px;padding:34px 16px 22px;text-align:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 28%,var(--tca),transparent 62%),linear-gradient(180deg,#17171c,#0d0d10);
+  border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.03);transition:.4s}
+.hero::before{content:"";position:absolute;left:50%;top:150px;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,var(--tca),transparent 68%);filter:blur(10px);opacity:.8;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:translate(-50%,-50%) scale(1.12)}}
+.dot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.8}}
+.stage{position:relative;display:flex;justify-content:center;padding:26px 0 14px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.rar{position:relative;display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;padding:5px 13px;border-radius:20px;margin-top:16px;
+  color:#fff;background:linear-gradient(135deg,var(--tc),rgba(255,255,255,.1));box-shadow:0 4px 14px var(--tca)}
+.tname{position:relative;font-size:30px;font-weight:900;margin-top:10px;letter-spacing:.5px;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tlv{position:relative;color:var(--muted);font-size:13px;margin-top:4px}
+.prog{position:relative;margin:18px auto 0;max-width:320px;text-align:left}
+.prog .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+.prog .row b{color:var(--text)}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--tc),#fff);transition:width .5s}
+ 
+/* slider */
+.card{margin:0 16px 18px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px}
+.card label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:12px}
+.card label b{color:var(--text);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:linear-gradient(90deg,#fe3978,#8b5cf6);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
+ 
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 6px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{color:#fff;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 4px 14px var(--ca)}
+ 
+.h2{display:flex;justify-content:space-between;align-items:baseline;padding:18px 18px 12px;font-size:16px;font-weight:800}
+.h2 span{font-size:12px;color:var(--muted);font-weight:500}
+ 
+/* grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.t{position:relative;border-radius:20px;padding:30px 8px 16px;text-align:center;overflow:hidden;cursor:pointer;border:1px solid var(--border);
+  background:radial-gradient(circle at 50% 34%,var(--ca),transparent 66%),var(--card);transition:.25s}
+.t:active{transform:scale(.97)}
+.t.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 8px 24px var(--ca)}
+.t .av{display:flex;justify-content:center;padding:10px 0 8px}
+.t .n{font-weight:800;font-size:16px;margin-top:10px}
+.t .rr{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-top:3px}
+.t .r{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:5px 12px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--muted)}
+.t .st{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.t .st svg{width:13px;height:13px}
+.t.lock .av{opacity:.5;filter:grayscale(.55)}
+.t.lock .st{background:rgba(255,255,255,.1);color:var(--muted)}
+.t.sel .av{opacity:1;filter:none}
+.t.open .st{background:#16a34a;color:#fff}
+.t .me{position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;padding:4px 9px;border-radius:10px;background:linear-gradient(135deg,#fe3978,#8b5cf6);color:#fff}
+.hint{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+ 
+<div class="top">
+  <div class="l">
+    <a class="back" href="javascript:history.back()" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1>Frames</h1>
+  </div>
+  <div class="mylv" id="myLv">Your Lv 0</div>
+</div>
+ 
+<section class="hero" id="hero">
+  <div class="stage" id="bigPreview"></div>
+  <div class="rar" id="rar">Common</div>
+  <div class="tname" id="tierName">Starter</div>
+  <div class="tlv" id="tierSub">Level 0</div>
+  <div class="prog">
+    <div class="row"><span id="pl">Lv 0</span><span id="pr">Next: Bronze · <b>Lv 5</b></span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+</section>
+ 
+<div class="card">
+  <label><span>Level preview korte slide koro</span><b id="lvVal">0</b></label>
+  <input type="range" id="lvRange" min="0" max="160" value="0">
+</div>
+ 
+<div class="chips" id="chips"></div>
+ 
+<div class="h2">All frames <span id="cnt"></span></div>
+<div class="grid" id="grid"></div>
+<div class="hint">Kono frame-e tap korle upore preview dekhabe</div>
+ 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="frames.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const $=id=>document.getElementById(id);
+const DEF="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#34343c"/><circle cx="50" cy="38" r="18" fill="#8d8d99"/><path d="M12 100C12 68 88 68 88 100Z" fill="#8d8d99"/></svg>');
+let myPic=DEF, myLevel=0, view=0;
+ 
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+ 
+// twinkle dots in hero
+(function(){
+  let h="";
+  for(let i=0;i<16;i++)h+=`<span class="dot" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(1)}s"></span>`;
+  $("hero").insertAdjacentHTML("afterbegin",h);
+})();
+ 
+function renderHero(level){
+  view=level;
+  const T=AvatarFrame.tier(level), nx=AvatarFrame.next(level);
+  const col=T.colors[Math.min(1,T.colors.length-1)];
+  const hero=$("hero");
+  hero.style.setProperty("--tc",col);
+  hero.style.setProperty("--tca",col+"45");
+  $("bigPreview").innerHTML=AvatarFrame.wrap(myPic,level,150,{badge:true});
+  $("rar").textContent=T.rarity;
+  const tn=$("tierName");
+  tn.textContent=T.name;
+  tn.style.backgroundImage=`linear-gradient(90deg,${T.colors.join(",")})`;
+  $("tierSub").textContent="Level "+level+" frame";
+  $("pl").textContent="Lv "+level;
+  if(nx){
+    const pct=Math.min(100,Math.round((level-T.min)/(nx.min-T.min)*100));
+    $("pbar").style.width=pct+"%";
+    $("pr").innerHTML=`Next: ${nx.name} · <b>Lv ${nx.min}</b>`;
+  }else{
+    $("pbar").style.width="100%";
+    $("pr").innerHTML="<b>Max tier 🔥</b>";
+  }
+  $("lvRange").value=level;$("lvVal").textContent=level;
+  document.querySelectorAll(".t").forEach((el,i)=>el.classList.toggle("sel",i===T.index));
+  document.querySelectorAll(".chip").forEach((el,i)=>el.classList.toggle("on",i===T.index));
+}
+ 
+function renderLists(){
+  const cur=AvatarFrame.tier(myLevel).index;
+  $("chips").innerHTML=AvatarFrame.TIERS.map((T,i)=>{
+    const c=T.colors[Math.min(1,T.colors.length-1)];
+    return `<div class="chip" style="--c:${c};--ca:${c}55" onclick="pick(${T.min})"><i style="background:${c}"></i>${T.name}</div>`;
+  }).join("");
+  $("grid").innerHTML=AvatarFrame.TIERS.map((T,i)=>{
+    const c=T.colors[Math.min(1,T.colors.length-1)];
+    const nx=AvatarFrame.TIERS[i+1];
+    const range=nx?`Lv ${T.min} – ${nx.min-1}`:`Lv ${T.min}+`;
+    const open=myLevel>=T.min;
+    return `<div class="t ${open?'open':'lock'}" style="--c:${c};--ca:${c}38" onclick="pick(${T.min})">
+      ${i===cur?'<div class="me">YOUR FRAME</div>':''}
+      <div class="st">${open?CHECK:LOCK}</div>
+      <div class="av">${AvatarFrame.wrap(myPic,T.min,92)}</div>
+      <div class="n">${T.name}</div>
+      <div class="rr" style="color:${c}">${T.rarity}</div>
+      <div class="r">${range}</div>
+    </div>`;
+  }).join("");
+  $("cnt").textContent=`${AvatarFrame.TIERS.length} frames`;
+}
+ 
+function pick(lv){renderHero(lv);window.scrollTo({top:0,behavior:"smooth"})}
+$("lvRange").addEventListener("input",e=>renderHero(+e.target.value));
+ 
+renderLists();renderHero(0);
+ 
+firebase.auth().onAuthStateChanged(u=>{
+  if(!u)return;
+  firebase.database().ref("users/"+u.uid).on("value",s=>{
+    const d=s.val()||{};
+    myPic=d.photo||u.photoURL||DEF;
+    myLevel=parseInt(d.level)||0;
+    $("myLv").textContent="Your Lv "+myLevel;
+    renderLists();renderHero(myLevel);
+  });
+});
+</script>
+</body>
+</html>
+Claude finished the response

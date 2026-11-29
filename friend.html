@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বন্ধু খুঁজুন</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0c; --card:#16161a; --card2:#1f1f24; --border:#27272a;
+  --ac:#ff3d81; --ac2:#9855f5; --gold:#e5b83b; --mut:#8b8b95; --text:#fff;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:520px;margin:0 auto}
+
+/* Header */
+.top{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.92);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);
+  color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back svg{width:20px;height:20px}
+.bar h1{font-size:19px;font-weight:700;flex:1}
+.count{font-size:12px;color:var(--mut);font-weight:600}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);pointer-events:none}
+.search input{width:100%;height:44px;border-radius:22px;border:1px solid var(--border);background:var(--card);
+  color:#fff;font-size:15px;padding:0 40px 0 42px;outline:none;transition:border-color .2s}
+.search input:focus{border-color:var(--ac)}
+.search input::placeholder{color:#6b6b74}
+.clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  border:0;background:var(--card2);color:var(--mut);font-size:16px;cursor:pointer;display:none}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;height:36px;border-radius:18px;border:1px solid var(--border);background:transparent;color:var(--mut);
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.bd{display:none;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3d81;color:#fff;font-size:11px;line-height:18px;vertical-align:1px}
+.tab.on .bd{background:#fff;color:#ff3d81}
+.btn.gr{background:var(--card2);color:var(--mut);border:1px solid var(--border)}
+.row2{display:flex;gap:8px;flex:none}
+.tab.on{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+
+/* List */
+.list{padding:8px 16px 20px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;border-radius:16px;
+  background:var(--card);border:1px solid var(--border);animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2);
+  border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px rgba(255,61,129,.55)}
+.info{flex:1;min-width:0}
+.nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--mut)}
+.vip{font-size:10px;font-weight:800;color:#000;background:linear-gradient(135deg,var(--gold),#f7d77a);
+  padding:1px 7px;border-radius:8px}
+.btn{height:34px;min-width:84px;padding:0 14px;border-radius:17px;border:0;font-size:13px;font-weight:700;cursor:pointer;
+  color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));transition:transform .15s,opacity .2s;flex:none}
+.btn:active{transform:scale(.94)}
+.btn.fr{background:var(--card2);color:var(--mut);border:1px solid var(--border)}
+.btn[disabled]{opacity:.6;pointer-events:none}
+
+/* States */
+.sk{height:76px;border-radius:16px;margin-top:10px;
+  background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;
+  animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--mut);padding:60px 24px;font-size:14px;line-height:1.6}
+.empty b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.err{color:#ff8a8a}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:#222228;border:1px solid var(--border);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;
+  display:none;z-index:999;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="bar">
+      <button class="back" id="back" aria-label="পিছনে">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h1>বন্ধু খুঁজুন</h1>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="নাম দিয়ে খুঁজুন..." autocomplete="off">
+      <button class="clear" id="clr" aria-label="মুছুন">&times;</button>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-t="all">খুঁজে দেখুন</button>
+      <button class="tab" data-t="mine">আমার বন্ধু</button>
+      <button class="tab" data-t="req">অনুরোধ<span class="bd" id="reqBd"></span></button>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA8FQdGo-67I1RcuIt6qE0Qvi4zIONw1Cs",
+  authDomain:"dating-3182f.firebaseapp.com",
+  databaseURL:"https://dating-3182f-default-rtdb.firebaseio.com",
+  projectId:"dating-3182f",
+  appId:"1:442014957178:web:3eefba4ac486583c63c5c3"
+});
+const LOGIN_PAGE="login.html";
+const auth=firebase.auth(), db=firebase.database(), fdb=firebase.firestore();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3000)}
+
+let me=null, myData={}, users=[], friends={}, tab=({requests:"req",req:"req",mine:"mine"}[new URLSearchParams(location.search).get("tab")]||"all"), loaded=false, loadError="";
+let reqIn=[], sent={};
+const small=p=>/^(https?:|data:image\/)/i.test(p||"")&&p.length<60000?p:"";
+
+function avatar(name,photo){
+  if(/^(https?:|data:image\/)/i.test(photo||"")) return photo;
+  const ch=(name||"U").charAt(0).toUpperCase().replace(/[<>&"']/g,"U");
+  return "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d81"/><stop offset="1" stop-color="#9855f5"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" font-family="Arial,sans-serif" font-size="52" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">'+ch+'</text></svg>');
+}
+
+function skeleton(){ $("list").innerHTML='<div class="sk"></div>'.repeat(6); }
+
+function norm(uid,v){
+  v=v||{};
+  return {
+    uid:uid,
+    name:v.name||v.displayName||v.username||"ব্যবহারকারী",
+    photo:v.photo||v.photoURL||"",
+    userId:v.userId||uid.slice(0,7),
+    level:parseInt(v.level)||0
+  };
+}
+
+function paint(){
+  const q=$("q").value.trim().toLowerCase();
+  $("clr").style.display=q?"block":"none";
+  const L=$("list");
+
+  if(loadError && tab==="all"){
+    L.innerHTML='<div class="empty"><b class="err">ব্যবহারকারী লোড হয়নি</b>'+esc(loadError)+
+      '<br><br>Firebase Realtime Database Rules-এ <code>publicUsers</code> নোডের read অনুমতি আছে কিনা দেখুন।</div>';
+    $("count").textContent="";
+    return;
+  }
+  if(!loaded){ skeleton(); return; }
+  paintBadge();
+  if(tab==="req"){ paintReq(); return; }
+
+  let src = tab==="mine" ? Object.keys(friends).map(id=>{
+      const known=users.find(u=>u.uid===id);
+      return known||norm(id,friends[id]);
+  }) : users;
+
+  if(q) src=src.filter(u=>u.name.toLowerCase().includes(q)||String(u.userId).toLowerCase().includes(q));
+  src=src.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $("count").textContent=src.length+" জন";
+
+  if(!src.length){
+    L.innerHTML='<div class="empty"><b>'+(tab==="mine"?"কোনো বন্ধু নেই":"কাউকে পাওয়া যায়নি")+'</b>'+
+      (tab==="mine"?"“খুঁজে দেখুন” ট্যাব থেকে বন্ধু যোগ করুন।":(q?"অন্য নাম দিয়ে খুঁজুন।":"এখনো কোনো ব্যবহারকারী নেই।"))+'</div>';
+    return;
+  }
+
+  L.innerHTML=src.slice(0,100).map(u=>{
+    const isF=!!friends[u.uid], inc=reqIn.some(r=>r.uid===u.uid), snt=!!sent[u.uid];
+    const label=isF?'বন্ধু':inc?'গ্রহণ করুন':snt?'পাঠানো হয়েছে':'যোগ করুন';
+    return '<div class="item"><img class="av" alt="" loading="lazy" src="'+esc(avatar(u.name,u.photo))+'">'+
+      '<div class="info"><div class="nm">'+esc(u.name)+'</div>'+
+      '<div class="sub"><span>@user'+esc(u.userId)+'</span>'+(u.level?'<span class="vip">VIP '+u.level+'</span>':'')+'</div></div>'+
+      '<button class="btn'+((isF||snt)?' fr':'')+'" data-uid="'+esc(u.uid)+'">'+label+'</button></div>';
+  }).join("");
+}
+
+function paintBadge(){
+  const b=$("reqBd"); if(!b) return;
+  b.style.display=reqIn.length?"inline-block":"none"; b.textContent=reqIn.length>99?"99+":reqIn.length;
+}
+function paintReq(){
+  const L=$("list");
+  $("count").textContent=reqIn.length+" টি";
+  if(!reqIn.length){
+    L.innerHTML='<div class="empty"><b>কোনো অনুরোধ নেই</b>কেউ বন্ধুর অনুরোধ পাঠালে এখানে দেখা যাবে।</div>'; return;
+  }
+  L.innerHTML=reqIn.map(r=>
+    '<div class="item"><img class="av" alt="" loading="lazy" src="'+esc(avatar(r.name,r.photo))+'" data-prof="'+esc(r.uid)+'">'+
+    '<div class="info"><div class="nm">'+esc(r.name||"ব্যবহারকারী")+'</div><div class="sub"><span>বন্ধুর অনুরোধ পাঠিয়েছে</span></div></div>'+
+    '<div class="row2"><button class="btn" style="min-width:64px" data-acc="'+esc(r.uid)+'">গ্রহণ</button>'+
+    '<button class="btn gr" style="min-width:64px" data-dec="'+esc(r.uid)+'">বাদ</button></div></div>').join("");
+}
+const reqDoc=(to,from)=>fdb.collection("friendRequests").doc(to).collection("items").doc(from);
+const sentDoc=(from,to)=>fdb.collection("friendSent").doc(from).collection("items").doc(to);
+
+async function acceptReq(uid){
+  const r=reqIn.find(x=>x.uid===uid)||{name:"",photo:""};
+  const ts=firebase.firestore.FieldValue.serverTimestamp();
+  try{
+    await fdb.collection("friends").doc(me.uid).collection("list").doc(uid).set({uid:uid,name:r.name||"",photo:small(r.photo),createdAt:ts});
+    try{ await fdb.collection("friends").doc(uid).collection("list").doc(me.uid).set({uid:me.uid,name:myData.name,photo:small(myData.photo),createdAt:ts}); }catch(e){}
+    await reqDoc(me.uid,uid).delete();
+    try{ await sentDoc(uid,me.uid).delete(); }catch(e){}
+    friends[uid]={name:r.name||"",photo:r.photo||""}; reqIn=reqIn.filter(x=>x.uid!==uid);
+    toast("বন্ধু যোগ হয়েছে ✨"); Notify.send("friend_accept",uid,{});
+  }catch(e){ toast("ব্যর্থ হয়েছে: "+e.message); }
+  paint();
+}
+async function declineReq(uid){
+  try{
+    await reqDoc(me.uid,uid).delete(); try{ await sentDoc(uid,me.uid).delete(); }catch(e){}
+    reqIn=reqIn.filter(x=>x.uid!==uid); toast("অনুরোধ বাদ দেওয়া হয়েছে");
+  }catch(e){ toast("ব্যর্থ হয়েছে: "+e.message); }
+  paint();
+}
+
+async function toggleFriend(uid,btn){
+  btn.disabled=true;
+  const isF=!!friends[uid];
+  const other=users.find(u=>u.uid===uid)||norm(uid,friends[uid]);
+  const ts=firebase.firestore.FieldValue.serverTimestamp();
+  try{
+    if(isF){
+      if(!confirm(other.name+"-কে বন্ধুর তালিকা থেকে সরাবেন?")){btn.disabled=false;return;}
+      await fdb.collection("friends").doc(me.uid).collection("list").doc(uid).delete();
+      try{await fdb.collection("friends").doc(uid).collection("list").doc(me.uid).delete()}catch(e){}
+      delete friends[uid]; toast("বন্ধুর তালিকা থেকে সরানো হয়েছে");
+    }else if(reqIn.some(r=>r.uid===uid)){
+      btn.disabled=false; return acceptReq(uid);
+    }else if(sent[uid]){
+      await reqDoc(uid,me.uid).delete(); try{await sentDoc(me.uid,uid).delete()}catch(e){}
+      delete sent[uid]; toast("অনুরোধ বাতিল করা হয়েছে");
+    }else{
+      await reqDoc(uid,me.uid).set({uid:me.uid,name:myData.name,photo:small(myData.photo),t:ts});
+      try{ await sentDoc(me.uid,uid).set({uid:uid,name:other.name,photo:small(other.photo),t:ts}); }catch(e){}
+      sent[uid]=true; toast("বন্ধুর অনুরোধ পাঠানো হয়েছে ✨"); Notify.send("friend_request",uid,{});
+    }
+  }catch(e){ toast("ব্যর্থ হয়েছে: "+e.message); }
+  btn.disabled=false; paint();
+}
+
+/* Nijer public profile (naam, photo, ID, level) publicUsers-e save kore, jate onno-ra khuje pay */
+function syncPublic(m){
+  m=m||{};
+  db.ref("publicUsers/"+me.uid).update({
+    name:myData.name,
+    photo:myData.photo||"",
+    userId:m.userId||me.uid.slice(0,7),
+    level:parseInt(m.level)||0
+  }).catch(e=>console.warn("Public profile sync failed:",e));
+}
+
+async function load(){
+  skeleton();
+  try{
+    const [uSnap,fSnap,meSnap]=await Promise.all([
+      db.ref("publicUsers").limitToLast(200).once("value"),
+      fdb.collection("friends").doc(me.uid).collection("list").get().catch(()=>null),
+      db.ref("users/"+me.uid).once("value").catch(()=>null)
+    ]);
+    const m=(meSnap&&meSnap.val())||{};
+    myData={name:m.name||me.displayName||(me.email?me.email.split("@")[0]:"ব্যবহারকারী"),photo:m.photo||me.photoURL||""};
+    users=[];
+    uSnap.forEach(c=>{ if(c.key!==me.uid) users.push(norm(c.key,c.val())); });
+    friends={};
+    if(fSnap) fSnap.forEach(d=>{ friends[d.id]=d.data(); });
+    loadError="";
+    syncPublic(m);
+    fdb.collection("friendRequests").doc(me.uid).collection("items").onSnapshot(sn=>{
+      reqIn=sn.docs.map(d=>Object.assign({uid:d.id},d.data())); if(loaded) paint();
+    },e=>console.warn("friendRequests:",e.message));
+    fdb.collection("friendSent").doc(me.uid).collection("items").onSnapshot(sn=>{
+      sent={}; sn.forEach(d=>{ sent[d.id]=true; }); if(loaded) paint();
+    },e=>console.warn("friendSent:",e.message));
+  }catch(e){
+    loadError=(e&&e.message)||String(e);
+    console.error("Friend load error:",e);
+  }
+  loaded=true; paint();
+}
+
+$("back").onclick=()=>{ history.length>1?history.back():location.href="index.html"; };
+let tm; $("q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(paint,150)});
+$("clr").onclick=()=>{$("q").value="";paint();$("q").focus()};
+document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.t===tab));
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  paint();
+});
+$("list").addEventListener("click",e=>{
+  const acc=e.target.closest("[data-acc]"); if(acc){ acc.disabled=true; acceptReq(acc.dataset.acc); return; }
+  const dec=e.target.closest("[data-dec]"); if(dec){ dec.disabled=true; declineReq(dec.dataset.dec); return; }
+  const pr=e.target.closest("[data-prof]"); if(pr){ location.href="view-profile.html?uid="+encodeURIComponent(pr.dataset.prof); return; }
+  const b=e.target.closest(".btn"); if(b&&b.dataset.uid) toggleFriend(b.dataset.uid,b);
+});
+
+auth.onAuthStateChanged(u=>{
+  if(!u){ location.href=LOGIN_PAGE; return; }
+  me=u; load();
+});
+</script>
+<script src="notify.js"></script>
+<script src="footer.js"></script>
+</body>
+</html>
